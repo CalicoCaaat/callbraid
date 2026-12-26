@@ -5,7 +5,7 @@ import asyncio
 from .core import Tool, run
 
 
-async def demo(workers=4):
+async def demo(workers=4, *, adaptive=None):
     def stub(ms, text, transient=False):
         count = 0
 
@@ -51,5 +51,6 @@ async def demo(workers=4):
         tools,
         title="Pull request review",
         workers=workers,
+        adaptive=adaptive,
         limits={"git": 2, "search": 2, "local": 2, "model": 1},
     )

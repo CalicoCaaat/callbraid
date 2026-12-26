@@ -133,6 +133,39 @@ def _model_stats(trace, lookup):
     )
 
 
+def _feedback(trace, wall):
+    if "adaptive" not in trace:
+        return None
+    adaptive = trace["adaptive"]
+    target = adaptive["target_ms"]
+    if target is not None:
+        _number(target, "target_ms")
+        if not target:
+            raise ValueError("target must be positive")
+    events = adaptive["events"]
+    if not isinstance(events, list) or not events:
+        raise ValueError("missing adaptive history")
+    clean = []
+    for event in events:
+        at, limit, reason = event["at"], event["limit"], event["reason"]
+        _number(at, "event time", minimum=clean[-1]["at"] if clean else 0)
+        _number(limit, "adaptive limit", integer=True, minimum=1)
+        if at > wall + 1e-6 or limit > trace["workers"]:
+            raise ValueError("adaptive event out of bounds")
+        if not clean:
+            if at != 0 or reason != "start":
+                raise ValueError("invalid initial limit")
+        else:
+            prev = clean[-1]["limit"]
+            if not (
+                (reason == "healthy" and limit == prev + 1)
+                or (reason in ("latency", "overload") and limit == prev // 2)
+            ):
+                raise ValueError("invalid feedback transition")
+        clean.append({"at": at, "limit": limit, "reason": reason})
+    return dict(target_ms=target, events=clean)
+
+
 def analyze(trace: dict) -> dict:
     """Return measured spans, the dependency lower bound and 1–16 worker forecasts."""
     try:
@@ -157,11 +190,16 @@ def analyze(trace: dict) -> dict:
         tip = prev[tip]
     spans = [[[a["start"], a["end"]] for a in r["attempts"]] for r in rows]
     wall = max(span[1] for group in spans for span in group)
+    try:
+        adaptive = _feedback(trace, wall)
+    except (TypeError, KeyError, OverflowError) as exc:
+        raise ValueError(f"malformed adaptive history: {exc}") from None
     return dict(
         measured={"ms": wall, "spans": spans},
         chain=path[::-1],
         lower_ms=max(score.values()),
         model=model,
+        adaptive=adaptive,
         replay=[_replay(trace, order, n) for n in range(1, min(16, len(rows)) + 1)],
     )
 

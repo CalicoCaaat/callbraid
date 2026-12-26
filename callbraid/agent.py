@@ -7,6 +7,7 @@ import time
 from collections.abc import Awaitable, Callable, Mapping
 from dataclasses import dataclass, field
 
+from .adaptive import Adaptive, _controller
 from .batch import dispatch
 from .chat import ChatError
 from .core import _number
@@ -92,6 +93,7 @@ async def agent(
     tools: list[dict],
     handlers: Mapping[str, Callable],
     workers: int = 4,
+    adaptive: Adaptive | None = None,
     limits: Mapping[str, int] | None = None,
     tool_timeout: float = 10,
     max_requests: int = 4,
@@ -129,6 +131,12 @@ async def agent(
     dependencies = []
     used = 0
     origin = time.perf_counter()
+    control = _controller(adaptive, workers, origin)
+
+    def finish(answer, reason):
+        if control:
+            trace["adaptive"] = control.export()
+        return Session(answer, trace, reason)
 
     def clock():
         return (time.perf_counter() - origin) * 1000
@@ -150,14 +158,19 @@ async def agent(
         )
         turns.append(dict(name=name, prompt_tokens=counts[0], completion_tokens=counts[1]))
         if not calls:
-            return Session(text, trace, "stop")
+            return finish(text, "stop")
         if index == max_requests:
-            return Session(None, trace, "request_limit")
+            return finish(None, "request_limit")
 
         used += len(calls)
         messages.append(dict(role="assistant", content=text, tool_calls=calls))
         batch = await dispatch(
-            calls, handlers, workers=workers, limits=limits, timeout=tool_timeout
+            calls,
+            handlers,
+            workers=workers,
+            limits=limits,
+            timeout=tool_timeout,
+            adaptive=control,
         )
         offset = (batch.run._origin - origin) * 1000
         dependencies = []
@@ -170,6 +183,6 @@ async def agent(
                     attempt[key] += offset
             rows.append(row)
         if not batch.run.ok:
-            return Session(None, trace, "tool_error")
+            return finish(None, "tool_error")
         messages.extend(batch.messages)
     raise AssertionError("unreachable")

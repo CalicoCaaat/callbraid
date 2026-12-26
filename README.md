@@ -5,7 +5,19 @@
 [![CI](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml/badge.svg)](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml)
 [简体中文](README.zh-CN.md) · [Download offline demo](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [Trace format](docs/trace.md) · [MIT](LICENSE)
 
-## New in 0.2 · Profile a live model
+## New in 0.3 · Adaptive concurrency
+
+Start small, probe higher limits and back off when tools slow down or signal overload. Fixed concurrency remains the default. The new policy also works with `run()`, `dispatch()` and `agent()`. A model session carries feedback across batches.
+
+```sh
+python -m callbraid demo --adaptive --workers 8 --start 2 --target-ms 200
+python -m callbraid report examples/adaptive-trace.json -o out/adaptive-report.html
+python -m benchmarks.dashboard
+```
+
+Open **out/comparison.html** to explore 135 local trials and 9 live DeepSeek sessions. The adaptive policy beat fixed 4 in two of three local scenarios. A known, well-tuned fixed limit was faster in every scenario. [Download the dashboard](https://github.com/CalicoCaaat/callbraid/releases/download/v0.3.0/comparison.html) · [Policy and results](benchmarks/README.md) · [Recorded adaptive trace](https://github.com/CalicoCaaat/callbraid/releases/download/v0.3.0/adaptive-report.html)
+
+## Profile a live model
 
 ![A recorded DeepSeek turn, three simultaneous stock lookups and the final model response](docs/model.png)
 

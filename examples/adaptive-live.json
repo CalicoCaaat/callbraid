@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "title": "deepseek-flash \u00b7 Inventory check",
+  "workers": 3,
+  "limits": {},
+  "tools": [
+    {
+      "name": "Model 1",
+      "pool": null,
+      "needs": [],
+      "status": "ok",
+      "attempts": [
+        {
+          "start": 0.007399998139590025,
+          "end": 659.4868000101997,
+          "error": null
+        }
+      ]
+    },
+    {
+      "name": "T1.1. stock",
+      "pool": null,
+      "needs": [
+        "Model 1"
+      ],
+      "attempts": [
+        {
+          "start": 659.8871000036387,
+          "error": null,
+          "end": 779.8020000036387
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "T1.2. stock",
+      "pool": null,
+      "needs": [
+        "Model 1"
+      ],
+      "attempts": [
+        {
+          "start": 780.0636000036387,
+          "error": null,
+          "end": 910.9863000036387
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "T1.3. stock",
+      "pool": null,
+      "needs": [
+        "Model 1"
+      ],
+      "attempts": [
+        {
+          "start": 780.1023000036387,
+          "error": null,
+          "end": 911.0453000036387
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "Model 2",
+      "pool": null,
+      "needs": [
+        "T1.1. stock",
+        "T1.2. stock",
+        "T1.3. stock"
+      ],
+      "status": "ok",
+      "attempts": [
+        {
+          "start": 911.2332000077004,
+          "end": 1636.9083000026876,
+          "error": null
+        }
+      ]
+    }
+  ],
+  "turns": [
+    {
+      "name": "Model 1",
+      "prompt_tokens": 332,
+      "completion_tokens": 91
+    },
+    {
+      "name": "Model 2",
+      "prompt_tokens": 485,
+      "completion_tokens": 1
+    }
+  ],
+  "adaptive": {
+    "target_ms": null,
+    "events": [
+      {
+        "at": 0,
+        "limit": 1,
+        "reason": "start"
+      },
+      {
+        "at": 779.8020000036387,
+        "limit": 2,
+        "reason": "healthy"
+      },
+      {
+        "at": 911.0453000036387,
+        "limit": 3,
+        "reason": "healthy"
+      }
+    ]
+  }
+}

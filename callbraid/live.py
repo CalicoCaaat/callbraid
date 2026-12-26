@@ -27,7 +27,7 @@ _PROMPT = (
 )
 
 
-async def inventory(client: ChatClient, workers=3) -> Session:
+async def inventory(client: ChatClient, workers=3, *, adaptive=None) -> Session:
     seen = []
 
     async def stock(*, sku):
@@ -43,6 +43,7 @@ async def inventory(client: ChatClient, workers=3) -> Session:
         tools=[_SCHEMA],
         handlers={"stock": stock},
         workers=workers,
+        adaptive=adaptive,
         max_requests=4,
         max_calls=3,
     )

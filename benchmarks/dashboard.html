@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'"
+    />
+    <title>CallBraid · Benchmark lab</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f4f7f5;
+        color: #153839;
+        font:
+          15px/1.5 system-ui,
+          "Microsoft YaHei",
+          sans-serif;
+      }
+      main {
+        max-width: 1040px;
+        margin: auto;
+        padding: 28px 24px;
+      }
+      header,
+      nav,
+      .pair {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header,
+      .pair {
+        justify-content: space-between;
+      }
+      header strong {
+        font-size: 22px;
+        letter-spacing: -0.7px;
+      }
+      header small {
+        font: 13px monospace;
+        margin-left: 14px;
+        color: #51716b;
+        letter-spacing: 0;
+      }
+      button,
+      select {
+        font: inherit;
+        border-radius: 9px;
+        border: 1px solid #cedcd7;
+        color: inherit;
+        background: white;
+        cursor: pointer;
+        padding: 8px 14px;
+        font-size: 14px;
+      }
+      button[aria-pressed="true"] {
+        background: #12403c;
+        color: white;
+        border-color: #12403c;
+      }
+      button:hover,
+      select:hover {
+        border-color: #007b67;
+      }
+      h1 {
+        font-size: clamp(26px, 4vw, 40px);
+        letter-spacing: -1px;
+        margin: 34px 0 15px;
+      }
+      p {
+        color: #526965;
+        margin: 8px 0 18px;
+      }
+      h2 {
+        font-size: 19px;
+        margin: 0;
+      }
+      section {
+        padding: 24px;
+        border: 1px solid #d8e2dd;
+        background: white;
+        border-radius: 18px;
+      }
+      #headline {
+        margin: 18px 0;
+        font-size: 16px;
+        background: #e1f3eb;
+        padding: 12px 16px;
+        border-radius: 9px;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 116px 1fr 110px;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        padding: 9px 0;
+        border-bottom: 1px solid #edf1ef;
+      }
+      .rail {
+        position: relative;
+        background: repeating-linear-gradient(
+          to right,
+          #f5f8fa 0 calc(25% - 1px),
+          #dbe3e9 calc(25% - 1px) 25%
+        );
+        height: 22px;
+        border-radius: 4px;
+      }
+      .fill {
+        height: 100%;
+        background: #acceea;
+        border-radius: 4px;
+      }
+      .hot .fill {
+        background: #029078;
+      }
+      .hot {
+        font-weight: 700;
+        color: #007564;
+      }
+      .dot {
+        position: absolute;
+        top: 6px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #1639329e;
+        border: 1px solid white;
+        transform: translateX(-50%);
+      }
+      .num {
+        font-family: Consolas, monospace;
+        text-align: right;
+      }
+      #note,
+      footer {
+        font-size: 13px;
+        color: #536d69;
+        margin-top: 15px;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 600;
+      }
+      details {
+        margin: 18px 0 8px;
+      }
+      #values {
+        font:
+          13px/1.9 Consolas,
+          monospace;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 620px) {
+        main {
+          padding: 16px 11px;
+        }
+        .row {
+          grid-template-columns: 68px 1fr 77px;
+          font-size: 12px;
+        }
+        header small {
+          display: none;
+        }
+        button,
+        select {
+          padding: 7px 9px;
+          font-size: 13px;
+        }
+        section {
+          padding: 14px;
+        }
+        #headline {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <strong>CallBraid <small>v0.3 / BENCHMARKS</small></strong
+        ><button id="lang">中文</button>
+      </header>
+      <h1 id="title"></h1>
+      <nav id="tabs"></nav>
+      <p id="intro"></p>
+      <section>
+        <div class="pair">
+          <h2 id="label"></h2>
+          <select id="metric" aria-label="Metric"></select>
+        </div>
+        <div id="headline"></div>
+        <div id="bars"></div>
+        <div id="note"></div>
+        <details>
+          <summary id="raw"></summary>
+          <div id="values"></div>
+        </details>
+      </section>
+      <footer id="footer"></footer>
+    </main>
+    <script id="input" type="application/json">
+      __RESULTS__
+    </script>
+    <script>
+      const rows = JSON.parse(document.getElementById("input").textContent);
+      let lang = 0,
+        scene = "shift",
+        metric = "elapsed_ms";
+      const t = (a, b) => (lang ? b : a);
+      const $ = (id) => document.getElementById(id);
+      function add(parent, tag, cls, txt) {
+        const node = document.createElement(tag);
+        node.className = cls;
+        node.textContent = txt ?? "";
+        parent.append(node);
+        return node;
+      }
+      function median(values) {
+        const sorted = [...values].sort((a, b) => a - b),
+          i = Math.floor(values.length / 2);
+        return values.length % 2 ? sorted[i] : (sorted[i - 1] + sorted[i]) / 2;
+      }
+      function draw() {
+        const live = scene === "deepseek";
+        const scenes = {
+          open: t("Open", "容量充足"),
+          limited: t("Limited", "稳定限容"),
+          shift: t("Capacity shift", "容量变化"),
+          deepseek: t("DeepSeek live", "DeepSeek 实测"),
+        };
+        const measures = {
+          elapsed_ms: t("End-to-end time", "端到端耗时"),
+          p95_ms: t("Tool P95", "工具 P95"),
+          ...(live
+            ? { model_ms: t("Model time", "模型请求耗时"), tool_span_ms: t("Tool phase", "工具阶段耗时") }
+            : { over_capacity: t("Over-capacity calls", "超容量调用次数") }),
+        };
+        const scenario = rows.filter((r) => r.scenario === scene);
+        const policies = [...new Set(scenario.map((r) => r.policy))].sort(
+          (a, b) => (+a || 99) - (+b || 99),
+        );
+        const name = (p) => (p === "adaptive" ? t("Adaptive", "自适应") : t("Fixed ", "固定 ") + p);
+        const samples = (p) =>
+          scenario
+            .filter((r) => r.policy === p)
+            .sort((a, b) => a.repeat - b.repeat)
+            .map((r) => r[metric]);
+        const med = (p) => median(samples(p));
+        const fmt = (v) => (metric === "over_capacity" ? String(v) : v.toFixed(1) + " ms");
+        $("lang").textContent = t("中文", "English");
+        document.documentElement.lang = t("en", "zh-CN");
+        $("title").textContent = t("Where does adaptive concurrency help?", "自适应并发在哪些场景更快？");
+        $("tabs").replaceChildren();
+        for (const [key, value] of Object.entries(scenes)) {
+          const b = add($("tabs"), "button", "", value);
+          b.setAttribute("aria-pressed", scene === key);
+          b.onclick = () => {
+            scene = key;
+            metric = "elapsed_ms";
+            draw();
+          };
+        }
+        $("metric").replaceChildren();
+        for (const [key, value] of Object.entries(measures))
+          add($("metric"), "option", "", value).value = key;
+        $("metric").value = metric;
+        $("label").textContent = t("Median per policy", "各策略中位数");
+        $("intro").textContent = live
+          ? t(
+              "Real Flash requests with three simulated stock reads per session. Each policy starts cold.",
+              "每次任务使用真实 Flash 请求和三次模拟库存查询。每个策略均从初始状态开始。",
+            )
+          : t("48 local async calls · Service capacity ", "48 次本地异步调用 · 服务容量 ") +
+            { open: "8", limited: "3", shift: "8 → 2 → 8" }[scene] +
+            t(
+              " · Adaptive starts at 2, ceiling 8, latency target 50 ms.",
+              " · 自适应初始值 2，上限 8，延迟目标 50 ms。",
+            );
+        const best = policies.filter((p) => p !== "adaptive").sort((a, b) => med(a) - med(b))[0];
+        $("headline").textContent =
+          t("Adaptive ", "自适应 ") +
+          fmt(med("adaptive")) +
+          t("   ·   Best fixed setting ", "   ·   最优固定并发 ") +
+          best +
+          " (" +
+          fmt(med(best)) +
+          ")";
+        $("bars").replaceChildren();
+        $("values").replaceChildren();
+        const scale = Math.max(1, ...scenario.map((r) => r[metric])) * 1.03;
+        for (const p of policies) {
+          const row = add($("bars"), "div", "row" + (p === "adaptive" ? " hot" : ""));
+          add(row, "span", "", name(p));
+          const rail = add(row, "div", "rail");
+          add(rail, "div", "fill").style.width = (100 * med(p)) / scale + "%";
+          samples(p).forEach((v, i) => {
+            const dot = add(rail, "span", "dot");
+            dot.style.left = (100 * v) / scale + "%";
+            dot.title = "#" + (i + 1) + " · " + fmt(v);
+          });
+          add(row, "span", "num", fmt(med(p)));
+          add($("values"), "div", "", name(p) + "   /   " + samples(p).map(fmt).join(", "));
+        }
+        $("note").textContent =
+          t(
+            "Bar = median · Dots = individual runs · Lower is better · ",
+            "柱长为中位数，圆点为每次实测值。越低越好。每组 ",
+          ) +
+          samples("adaptive").length +
+          t(" trials per policy.", " 次。");
+        $("raw").textContent = t("Show each trial in run order", "查看每次实验的数值");
+        $("footer").textContent = live
+          ? t(
+              "Model latency varies. Three trials per policy cannot isolate a causal effect on total time.",
+              "模型响应时间有波动。每组仅三次，无法将总耗时差异完全归因于调度策略。",
+            )
+          : t(
+              "Synthetic congestion adds 55 ms per excess in-flight call at admission. Local results are machine-dependent.",
+              "模拟服务在调用开始时，每超出容量一个并发位增加 55 ms 延迟。结果受本机计时精度影响。",
+            );
+      }
+      $("lang").onclick = () => {
+        lang = 1 - lang;
+        draw();
+      };
+      $("metric").onchange = () => {
+        metric = $("metric").value;
+        draw();
+      };
+      draw();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,692 @@
+{
+  "version": 1,
+  "title": "Local benchmark / shift",
+  "workers": 8,
+  "limits": {},
+  "tools": [
+    {
+      "name": "lookup 1",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.0915,
+          "error": null,
+          "end": 33.3055
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 2",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.1172,
+          "error": null,
+          "end": 33.3368
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 3",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 33.5937,
+          "error": null,
+          "end": 64.4061
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 4",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 33.6366,
+          "error": null,
+          "end": 64.4219
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 5",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 33.661,
+          "error": null,
+          "end": 64.4292
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 6",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 64.5944,
+          "error": null,
+          "end": 95.5811
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 7",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 64.6279,
+          "error": null,
+          "end": 95.603
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 8",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 64.6411,
+          "error": null,
+          "end": 95.6221
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 9",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 64.6522,
+          "error": null,
+          "end": 95.5358
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 10",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 96.0505,
+          "error": null,
+          "end": 126.9395
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 11",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 96.1235,
+          "error": null,
+          "end": 126.9583
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 12",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 96.1579,
+          "error": null,
+          "end": 126.8963
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 13",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 96.1826,
+          "error": null,
+          "end": 237.2454
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 14",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 96.2058,
+          "error": null,
+          "end": 299.7437
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 15",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 127.1945,
+          "error": null,
+          "end": 205.9927
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 16",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 127.2298,
+          "error": null,
+          "end": 268.4417
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 17",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 127.248,
+          "error": null,
+          "end": 299.7619
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 18",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 206.2988,
+          "error": null,
+          "end": 393.0782
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 19",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 299.9087,
+          "error": null,
+          "end": 331.2629
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 20",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 331.424,
+          "error": null,
+          "end": 362.4455
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 21",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 362.6107,
+          "error": null,
+          "end": 393.0621
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 22",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 362.639,
+          "error": null,
+          "end": 424.7536
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 23",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 393.2259,
+          "error": null,
+          "end": 424.7352
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 24",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 393.2578,
+          "error": null,
+          "end": 486.6688
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 25",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 424.9013,
+          "error": null,
+          "end": 456.0668
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 26",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 424.9277,
+          "error": null,
+          "end": 518.4013
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 27",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 456.3051,
+          "error": null,
+          "end": 518.4339
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 28",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 486.8219,
+          "error": null,
+          "end": 564.7
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 29",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 564.8427,
+          "error": null,
+          "end": 595.3443
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 30",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 595.4708,
+          "error": null,
+          "end": 627.0652
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 31",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 595.4981,
+          "error": null,
+          "end": 627.1041
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 32",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 627.34,
+          "error": null,
+          "end": 658.1446
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 33",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 627.384,
+          "error": null,
+          "end": 658.167
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 34",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 658.3217,
+          "error": null,
+          "end": 689.9629
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 35",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 658.3499,
+          "error": null,
+          "end": 689.9855
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 36",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 690.1479,
+          "error": null,
+          "end": 721.75
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 37",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 690.1814,
+          "error": null,
+          "end": 721.7033
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 38",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 722.0743,
+          "error": null,
+          "end": 752.8831
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 39",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 722.1353,
+          "error": null,
+          "end": 752.9148
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 40",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 722.1691,
+          "error": null,
+          "end": 752.9064
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 41",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 753.0792,
+          "error": null,
+          "end": 783.5212
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 42",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 753.1094,
+          "error": null,
+          "end": 783.5837
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 43",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 753.1211,
+          "error": null,
+          "end": 783.596
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 44",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 753.132,
+          "error": null,
+          "end": 783.5577
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 45",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 783.928,
+          "error": null,
+          "end": 814.3605
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 46",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 783.9836,
+          "error": null,
+          "end": 814.35
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 47",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 783.9998,
+          "error": null,
+          "end": 814.3731
+        }
+      ],
+      "status": "ok"
+    },
+    {
+      "name": "lookup 48",
+      "pool": null,
+      "needs": [],
+      "attempts": [
+        {
+          "start": 784.0136,
+          "error": null,
+          "end": 814.3018
+        }
+      ],
+      "status": "ok"
+    }
+  ],
+  "adaptive": {
+    "target_ms": 50,
+    "events": [
+      {
+        "at": 0,
+        "limit": 2,
+        "reason": "start"
+      },
+      {
+        "at": 33.3368,
+        "limit": 3,
+        "reason": "healthy"
+      },
+      {
+        "at": 64.4292,
+        "limit": 4,
+        "reason": "healthy"
+      },
+      {
+        "at": 95.6221,
+        "limit": 5,
+        "reason": "healthy"
+      },
+      {
+        "at": 237.2454,
+        "limit": 2,
+        "reason": "latency"
+      },
+      {
+        "at": 362.4455,
+        "limit": 3,
+        "reason": "healthy"
+      },
+      {
+        "at": 518.4339,
+        "limit": 1,
+        "reason": "latency"
+      },
+      {
+        "at": 595.3443,
+        "limit": 2,
+        "reason": "healthy"
+      },
+      {
+        "at": 721.75,
+        "limit": 3,
+        "reason": "healthy"
+      },
+      {
+        "at": 752.9148,
+        "limit": 4,
+        "reason": "healthy"
+      },
+      {
+        "at": 783.596,
+        "limit": 5,
+        "reason": "healthy"
+      }
+    ]
+  }
+}

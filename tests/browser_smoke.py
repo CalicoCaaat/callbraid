@@ -49,5 +49,27 @@ with sync_playwright() as pw:
     for width in (1024, 768, 390, 320):
         page.set_viewport_size({"width": width, "height": 820})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+    page.set_viewport_size({"width": 1320, "height": 870})
+    page.goto(Path("out/adaptive-report.html").resolve().as_uri())
+    assert page.locator("#feedback").is_visible()
+    page.locator("#changes .down").first.click()
+    assert "Latency" in page.locator("#status").inner_text()
+    page.locator("#forecast").click()
+    assert not page.locator("#feedback").is_visible()
+    page.locator("#actual").click()
+    page.locator("#lang").click()
+    page.screenshot(path="out/window-zh.png")
+    page.set_viewport_size({"width": 360, "height": 820})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.goto(Path("out/comparison.html").resolve().as_uri())
+    assert page.locator("#bars .row").count() == 9
+    page.locator("#lang").click()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.set_viewport_size({"width": 1180, "height": 820})
+    page.screenshot(path="out/comparison-zh.png", full_page=True)
+    page.locator("#tabs button").last.click()
+    page.locator("#metric").select_option("tool_span_ms")
+    assert page.locator("#bars .row").count() == 3
+    assert "251.2" in page.locator("#bars .hot").inner_text()
     assert not errors, errors
     browser.close()

@@ -12,6 +12,8 @@ from graphlib import CycleError, TopologicalSorter
 from types import MappingProxyType
 from typing import Any
 
+from .adaptive import Adaptive, Overloaded, _controller
+
 
 @dataclass(frozen=True, slots=True)
 class Tool:
@@ -144,6 +146,7 @@ async def run(
     workers: int = 4,
     limits: Mapping[str, int] | None = None,
     title: str = "Agent run",
+    adaptive: Adaptive | None = None,
 ) -> Run:
     """Execute a fixed DAG. All durations in the exported trace are milliseconds."""
     _label(title)
@@ -172,6 +175,7 @@ async def run(
     queue = _Queue(rows, workers, limits, order)
     values = {}
     origin = time.perf_counter()
+    control = _controller(adaptive, workers, origin)
 
     def clock():
         return round((time.perf_counter() - origin) * 1000, 4)
@@ -180,10 +184,12 @@ async def run(
         tool = specs[name]
         inputs = MappingProxyType({dep: values[dep] for dep in queue.rows[name]["needs"]})
         attempt = {"start": clock(), "error": None}
+        signal = "ok"
         try:
             async with asyncio.timeout(tool.timeout):
                 values[name] = await tool.call(inputs)
         except Exception as exc:
+            signal = "overload" if isinstance(exc, (Overloaded, TimeoutError)) else "error"
             attempt["error"] = type(exc).__name__
             if (
                 isinstance(exc, tool.retry_on)
@@ -191,14 +197,20 @@ async def run(
             ):
                 attempt["retry_ms"] = tool.backoff * 1000
         attempt["end"] = clock()
-        return attempt
+        return attempt, signal
 
     pending = {}
     try:
         while len(queue.done) < len(rows):
             now = clock()
-            for name in queue.admit(now):
-                pending[asyncio.create_task(invoke(name))] = name
+            if control:
+                queue.workers = control.limit
+            admitted = list(queue.admit(now))
+            ticket = None
+            if control:
+                ticket = (control.epoch, control.limit, len(queue.active) == control.limit)
+            for name in admitted:
+                pending[asyncio.create_task(invoke(name))] = (name, ticket)
             delay = max(0, (queue.wake(now) - clock()) / 1000)
             if not pending:
                 if len(queue.done) == len(rows):
@@ -210,14 +222,32 @@ async def run(
                 timeout=None if math.isinf(delay) else delay,
                 return_when=asyncio.FIRST_COMPLETED,
             )
+            samples = []
             for task in completed:
-                name = pending.pop(task)
-                attempt = task.result()
+                name, ticket = pending.pop(task)
+                attempt, signal = task.result()
+                if control:
+                    samples.append(
+                        (
+                            attempt["end"],
+                            name,
+                            ticket,
+                            attempt["end"] - attempt["start"],
+                            signal,
+                        )
+                    )
                 queue.rows[name]["attempts"].append(attempt)
                 retry_at = None
                 if "retry_ms" in attempt:
                     retry_at = attempt["end"] + attempt["retry_ms"]
                 queue.finish(name, "error" if attempt["error"] else "ok", retry_at)
+            if samples:
+                samples.sort()
+                at = (origin - control.origin) * 1000 + samples[-1][0]
+                control.observe(
+                    at,
+                    [(ticket, duration, signal) for _, _, ticket, duration, signal in samples],
+                )
     finally:
         for task in pending:
             task.cancel()
@@ -225,6 +255,7 @@ async def run(
             await asyncio.gather(*pending, return_exceptions=True)
     for row in rows:
         row["status"] = queue.done[row["name"]]
-    return Run(
-        values, dict(version=1, title=title, workers=workers, limits=limits, tools=rows), origin
-    )
+    trace = dict(version=1, title=title, workers=workers, limits=limits, tools=rows)
+    if control and control.origin == origin:
+        trace["adaptive"] = control.export()
+    return Run(values, trace, origin)

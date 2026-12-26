@@ -7,8 +7,8 @@ Run these from the checkout before submitting a change.
 ```sh
 python -m unittest discover -s tests -v
 python -m pip install ruff==0.17.8
-ruff check callbraid examples tests
-ruff format --check callbraid examples tests
+ruff check callbraid examples tests benchmarks
+ruff format --check callbraid examples tests benchmarks
 ```
 
 For a report change, exercise the offline page with the optional browser smoke test.
@@ -18,6 +18,8 @@ python -m pip install playwright
 python -m playwright install chromium
 python -m callbraid demo
 python -m callbraid report examples/deepseek-trace.json -o out/recorded.html
+python -m callbraid report examples/adaptive-trace.json -o out/adaptive-report.html
+python -m benchmarks.dashboard
 python tests/browser_smoke.py
 ```
 

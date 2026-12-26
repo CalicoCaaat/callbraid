@@ -7,6 +7,7 @@ import json
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
 
+from .adaptive import Adaptive
 from .core import Run, Tool, _label, run
 
 
@@ -49,6 +50,7 @@ async def dispatch(
     handlers: Mapping[str, Callable[..., Awaitable]],
     *,
     workers: int = 4,
+    adaptive: Adaptive | None = None,
     limits: Mapping[str, int] | None = None,
     timeout: float | None = None,  # noqa: ASYNC109 - per call, not a batch deadline
 ) -> Batch:
@@ -90,7 +92,9 @@ async def dispatch(
                 timeout=timeout,
             )
         )
-    result = await run(tools, workers=workers, limits=limits, title="Agent tool calls")
+    result = await run(
+        tools, workers=workers, limits=limits, title="Agent tool calls", adaptive=adaptive
+    )
     messages = []
     for key, row in zip(ids, result.trace["tools"], strict=True):
         if row["status"] == "ok":

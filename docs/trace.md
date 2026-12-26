@@ -21,6 +21,8 @@ Here the recorded duration is 29 ms. The longest dependency chain runs through a
 
 ## Contract
 
+Since 0.3, an optional `adaptive` object records `target_ms` (positive number or null) and an ordered `events` array. Events have a relative millisecond `at`, a new integer `limit` and one of `start`, `healthy`, `latency` or `overload`. The first event is at zero. The limit controls new admissions only. In-flight calls can temporarily exceed a reduced limit while they drain. The global hard ceiling is still `workers`. The adaptive chart shows recorded decisions, including the final decision even if no further tasks were admitted. Fixed-limit replay intentionally disables feedback. It cannot predict different service times under a different load.
+
 * Labels are nonblank strings up to 160 characters. Names are unique. Each dependency must refer to a different node in a directed acyclic graph.
 * Global and named pool limits are positive integers. Each tool consumes one worker and optionally a slot in one named pool. A null pool uses only a worker.
 * Attempts occupy half-open intervals [start, end). No overlap beyond limits is allowed. A retry requires a failed attempt with a nonnegative retry_ms. A final attempt omits that field.

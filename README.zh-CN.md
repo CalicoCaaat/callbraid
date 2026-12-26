@@ -4,7 +4,31 @@
 
 [English](README.md) · [下载交互式演示](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [追踪格式与算法](docs/trace.md) · [MIT 许可证](LICENSE)
 
-## v0.2 新增真实模型调用
+## v0.3 自适应并发调度
+
+![容量变化场景下的并发调整记录](docs/adaptive-zh.png)
+
+开启自适应后，工具运行稳定时逐步增加并发。工具超时、明确报告过载，或在满载时连续两次超出延迟目标，调度器就会将并发上限减半，最低为 1。已经启动的任务继续运行。原来的固定并发仍是默认行为。
+
+```sh
+python -m callbraid demo --adaptive --workers 8 --start 2 --target-ms 200
+python -m callbraid report examples/adaptive-trace.json -o out/adaptive-report.html
+python -m benchmarks.dashboard
+```
+
+打开 `out/comparison.html` 查看 135 次本地实验和 9 次 DeepSeek 实测。[直接下载对比看板](https://github.com/CalicoCaaat/callbraid/releases/download/v0.3.0/comparison.html) · [实验设计、原始数据和复现说明](benchmarks/README.md)
+
+| 48 个本地模拟工具 | 固定 4 并发 | 自适应 | 实测最快固定档位 |
+|---|---:|---:|---:|
+| 容量充足 | 373 ms | 277 ms | 8 并发，184 ms |
+| 稳定限容 | 569 ms | 658 ms | 3 并发，491 ms |
+| 容量变化 | 869 ms | 814 ms | 3 并发，704 ms |
+
+每组重复 5 次，表中为端到端耗时中位数。已知合适并发上限时建议优先使用固定并发。需要根据超时或服务压力调整并发时，可对 `run()`、`dispatch()`、`agent()` 传入 `adaptive=Adaptive(start=2, target_ms=50)`。同一 Agent 会话跨轮次保留反馈状态，模型请求耗时不参与工具调节。
+
+实测使用 3 个模拟库存查询。串行、自适应、固定 3 并发的工具阶段耗时中位数分别为 390、251、128 ms。各组仅 3 次，模型和网络耗时波动较大。可执行 `python -m callbraid report examples/adaptive-live.json -o out/adaptive-live.html` 离线查看。若要重新发起付费请求，设置密钥后执行 `python -m callbraid live --adaptive --workers 3 --start 1`。
+
+## 真实模型调用
 
 ![DeepSeek 发起三次并行查询并根据结果回答](docs/model-zh.png)
 

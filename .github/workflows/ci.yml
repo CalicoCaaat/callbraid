@@ -28,6 +28,9 @@ jobs:
       - run: python examples/chat_tools.py
       - run: python examples/review_graph.py
       - run: callbraid report examples/deepseek-trace.json -o out/recorded.html
+      - run: callbraid demo --adaptive --workers 6 --start 2 --target-ms 200
+      - run: callbraid report examples/adaptive-trace.json -o out/adaptive-report.html
+      - run: python -m benchmarks.dashboard
   style:
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -36,5 +39,5 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 -m pip install ruff==0.17.8
-      - run: ruff check callbraid examples tests
-      - run: ruff format --check callbraid examples tests
+      - run: ruff check callbraid examples tests benchmarks
+      - run: ruff format --check callbraid examples tests benchmarks

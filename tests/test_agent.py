@@ -3,7 +3,7 @@ import json
 import unittest
 from unittest.mock import AsyncMock
 
-from callbraid import ChatError, agent, analyze, render
+from callbraid import Adaptive, ChatError, agent, analyze, render
 
 SCHEMA = [
     {
@@ -64,6 +64,16 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
             handlers={"read": self.handler},
             **kwargs,
         )
+
+    async def test_feedback_state_survives_model_turns(self):
+        model = AsyncMock(side_effect=[reply(call("a")), reply(call("b"), call("c")), reply()])
+        result = await self.execute(model, workers=4, adaptive=Adaptive(1))
+        stats = analyze(result.trace)
+        events = stats["adaptive"]["events"]
+        self.assertEqual([e["limit"] for e in events], [1, 2, 3])
+        self.assertLess(events[1]["at"], result.trace["tools"][2]["attempts"][0]["start"])
+        self.assertGreaterEqual(events[2]["at"], result.trace["tools"][2]["attempts"][0]["end"])
+        self.assertEqual(stats["model"]["requests"], 3)
 
     async def test_two_rounds_reused_id_and_private_data(self):
         model = AsyncMock(
