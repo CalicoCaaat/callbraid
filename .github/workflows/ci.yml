@@ -27,6 +27,7 @@ jobs:
         working-directory: ${{ runner.temp }}
       - run: python examples/chat_tools.py
       - run: python examples/review_graph.py
+      - run: callbraid report examples/deepseek-trace.json -o out/recorded.html
   style:
     runs-on: ubuntu-latest
     timeout-minutes: 5

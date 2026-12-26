@@ -5,7 +5,25 @@
 [![CI](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml/badge.svg)](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml)
 [简体中文](README.zh-CN.md) · [Download offline demo](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [Trace format](docs/trace.md) · [MIT](LICENSE)
 
-![Recorded pull request review with dependency chain, retry and concurrency slider](docs/timeline.png)
+## New in 0.2 · Profile a live model
+
+![A recorded DeepSeek turn, three simultaneous stock lookups and the final model response](docs/model.png)
+
+Two real DeepSeek requests took **2.95 s** of this **3.08 s** run. Three synthetic inventory reads overlapped. Even perfect tool parallelism leaves most of the wait in the model requests. [Download the offline recording](https://github.com/CalicoCaaat/callbraid/releases/download/v0.2.0/deepseek-report.html) or rebuild it from the checkout without a key.
+
+```sh
+python -m callbraid report examples/deepseek-trace.json -o out/recorded.html
+```
+
+For a **paid** check, choose one provider. Keep the corresponding key in DEEPSEEK_API_KEY or OPENAI_API_KEY, or use `--key-file` with a separate UTF-8 key file outside the checkout.
+
+```sh
+python -m callbraid live
+# Alternative with an OpenAI model ID that supports function calls
+python -m callbraid live --provider openai --model YOUR_MODEL_ID
+```
+
+Open `out/live/report.html`. The check validates all three calls and the final answer. The default DeepSeek client uses the rolling `deepseek-flash` alias with thinking disabled. The OpenAI transport was tested with mocked responses. See the [model loop guide](docs/model-loop.md) and [custom tools example](examples/model_loop.py) for budgets, error handling and data sent to providers.
 
 ## Try it in a minute
 
@@ -82,7 +100,7 @@ Path("review.html").write_text(render(result.trace), encoding="utf-8")
 - **Share timing carefully.** Traces omit arguments, outputs and exception messages. Labels, pool names, exception types and dependencies are visible. Check them before sharing.
 - **Interpret estimates** as fixed-duration simulations. Replay holds outcomes and pool limits constant. The dependency floor ignores resource contention. See [the worked example](docs/trace.md).
 
-CallBraid targets small, fixed plans and batches. It does not choose tools, sandbox their code, enforce requests per second or predict provider load.
+CallBraid supports small graphs and bounded model loops. The model chooses tools. Handlers are responsible for access control, side effects and rate limits.
 
 ## Development
 

@@ -420,6 +420,37 @@
           padding: 7px 12px;
         }
       }
+      .usage {
+        display: flex;
+        align-items: center;
+        gap: 12px 26px;
+        flex-wrap: wrap;
+        padding: 13px 22px;
+        background: #103c39;
+        color: #d2e8e0;
+        border-radius: 12px;
+        margin-bottom: 16px;
+        font-size: 13px;
+      }
+      .usage[hidden] {
+        display: none;
+      }
+      .usage b {
+        color: white;
+        font-size: 15px;
+        font-variant-numeric: tabular-nums;
+      }
+      .usage span {
+        display: flex;
+        align-items: baseline;
+        gap: 7px;
+      }
+      .usage strong {
+        color: #a5f1d0;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        font: bold 12px var(--mono);
+      }
     </style>
   </head>
   <body>
@@ -455,6 +486,7 @@
           ><button id="forecast" data-t="What if?|并发模拟"></button>
         </div>
       </div>
+      <section class="usage" id="usage" hidden></section>
       <section class="metrics" id="metrics" aria-live="polite"></section>
       <div class="grid">
         <section class="panel" id="chart">
@@ -486,7 +518,7 @@
         <span
           data-t="Replay holds tool durations, retry outcomes and pool limits fixed. Real latency may vary.|模拟固定每次耗时、重试结果和资源池限制，实际延时可能不同。"
         ></span
-        ><span>CallBraid / v0.1</span>
+        ><span>CallBraid / v0.2</span>
       </footer>
     </main>
     <script id="trace" type="application/json">
@@ -540,12 +572,32 @@
           : t("Recorded timeline", "实测时间线");
         $("count").textContent = sim ? n : data.workers;
         const retries = data.tools.reduce((s, r) => s + Math.max(0, r.errors.length - 1), 0);
-        const ok = data.tools.filter((r) => r.status === "ok").length;
+        const model = data.model;
+        const turn = (name) => (model && Object.hasOwn(model.turns, name) ? model.turns[name] : null);
+        const ok = data.tools.filter((r) => r.status === "ok" && !turn(r.name)).length;
+        if (model) {
+          const usage = $("usage");
+          usage.hidden = false;
+          usage.replaceChildren(make("strong", "", t("Recorded usage", "实测用量")));
+          for (const [key, value] of [
+            [t("Model requests", "模型请求"), model.requests],
+            [t("Model time", "模型耗时"), fmt(model.ms)],
+            [t("Tool calls", "工具调用"), model.calls],
+            [t("Input tokens", "输入 token"), model.prompt_tokens],
+            [t("Output tokens", "输出 token"), model.completion_tokens],
+          ]) {
+            const el = make("span", "", key);
+            el.append(make("b", "", value ?? "—"));
+            usage.append(el);
+          }
+        }
         const metrics = [
           [sim ? t("Predicted time", "预计耗时") : t("Elapsed time", "实测耗时"), fmt(wall)],
           [t("vs. 1 worker (est.)", "相对单并发（估算）"), wall ? (serial / wall).toFixed(2) + "×" : "—"],
           [t("Dependency floor", "依赖耗时下界"), fmt(data.lower_ms)],
-          [t("Successful tools", "成功工具数"), ok + " / " + total],
+          model && !model.calls
+            ? [t("Tool calls", "工具调用"), "0"]
+            : [t("Successful tools", "成功工具数"), ok + " / " + (model?.calls ?? total)],
         ];
         $("metrics").replaceChildren(
           ...metrics.map(([title, val]) => {
@@ -557,7 +609,11 @@
         const h = make("div", "headrow"),
           ticks = make("div", "ticks");
         for (let i = 0; i < 5; i++) ticks.append(make("span", "", i ? fmt((wall * i) / 4) : "0"));
-        h.append(make("span", "", t("TOOL", "工具")), ticks, make("span", "time", t("BUSY", "执行耗时")));
+        h.append(
+          make("span", "", model ? t("STEP", "步骤") : t("TOOL", "工具")),
+          ticks,
+          make("span", "time", t("BUSY", "执行耗时")),
+        );
         const lines = [h],
           pct = (x) => (wall ? (x / wall) * 100 : 0) + "%";
         const busy = (i) => view.spans[i].reduce((s, [a, b]) => s + b - a, 0);
@@ -628,7 +684,11 @@
           spans = view.spans[selected];
         const detail = $("detail");
         detail.replaceChildren(
-          make("div", "eyebrow", t("Tool details", "工具详情")),
+          make(
+            "div",
+            "eyebrow",
+            turn(r.name) ? t("Model request", "模型请求") : t("Tool details", "工具详情"),
+          ),
           make("h3", "", r.name),
         );
         function pair(a, b, cls) {
@@ -643,7 +703,11 @@
             r.status
           ],
         );
-        pair(t("Pool / limit", "资源池 / 上限"), r.pool ? r.pool + " / " + data.limits[r.pool] : "—");
+        if (turn(r.name)) {
+          pair(t("Input tokens", "输入 token"), turn(r.name).prompt_tokens ?? "—");
+          pair(t("Output tokens", "输出 token"), turn(r.name).completion_tokens ?? "—");
+        } else
+          pair(t("Pool / limit", "资源池 / 上限"), r.pool ? r.pool + " / " + data.limits[r.pool] : "—");
         pair(t("Needs", "依赖"), r.needs.join(", ") || "—");
         if (spans.length) {
           pair(
@@ -652,7 +716,7 @@
               Math.max(0, spans.at(-1)[1] - ready - busy(selected) - r.delays.reduce((a, b) => a + b, 0)),
             ),
           );
-          pair(t("Backoff", "重试退避"), fmt(r.delays.reduce((a, b) => a + b, 0)));
+          if (!turn(r.name)) pair(t("Backoff", "重试退避"), fmt(r.delays.reduce((a, b) => a + b, 0)));
           spans.forEach(([a, b], i) =>
             pair(
               "#" + (i + 1),

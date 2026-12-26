@@ -4,7 +4,30 @@
 
 [English](README.md) · [下载交互式演示](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [追踪格式与算法](docs/trace.md) · [MIT 许可证](LICENSE)
 
-![代码审查任务的并发时间线及工具详情](docs/timeline-zh.png)
+## v0.2 新增真实模型调用
+
+![DeepSeek 发起三次并行查询并根据结果回答](docs/model-zh.png)
+
+这次实测中，DeepSeek 用两轮请求完成了库存核对。第一轮同时请求 3 次本地模拟查询，第二轮根据 12、7、4 三个库存数给出总数 23。总耗时 3.08 秒，其中模型请求占了 2.95 秒。按相同耗时回放，单并发约需 3.33 秒。这个例子说明了为什么工具并发增加到三倍，整个任务也只加速约 1.08 倍。
+
+[下载实测报告](https://github.com/CalicoCaaat/callbraid/releases/download/v0.2.0/deepseek-report.html)，或者在仓库根目录执行以下命令，离线重建这次记录，无需密钥。
+
+```sh
+python -m callbraid report examples/deepseek-trace.json -o out/recorded.html
+python -m callbraid stats examples/deepseek-trace.json
+```
+
+### 用自己的密钥验证
+
+下列命令会发起**付费请求**。可设置环境变量 `DEEPSEEK_API_KEY` 后执行 `python -m callbraid live`，也可以给出仓库外的 UTF-8 单行密钥文件路径。请勿将密钥内容粘贴在命令或代码中。
+
+```sh
+python -m callbraid live --key-file ../my-deepseek-key.txt
+```
+
+程序会在 `out/live` 中生成报告和追踪文件。默认使用 DeepSeek 官方的 `deepseek-flash` 别名，关闭思考模式。本次测试时该别名指向 V4.1-Flash-1214，后续可能随服务更新。库存示例最多允许 4 次模型请求、3 次工具调用，每次请求的输出上限为 512 token。模型会收到固定的示例问题、工具定义和虚构库存结果。
+
+也可设置独立的 `OPENAI_API_KEY`，执行 `python -m callbraid live --provider openai --model YOUR_MODEL_ID`。模型需支持 Chat Completions 函数调用。OpenAI 接口仅做了模拟测试。详见[自定义工具代码](examples/model_loop.py)和[模型接入指南](docs/model-loop.md)。
 
 ## 快速开始
 
@@ -97,6 +120,6 @@ Path("review.html").write_text(render(result.trace), encoding="utf-8")
 - **并发模拟** 固定每次工具耗时、成败结果和资源池上限，按声明顺序调度就绪任务。模拟范围为 1 至工具数，最多 16。单并发基准也是模拟值，实际耗时可能受限流、网络和服务端负载影响。
 - **分享报告** 时请检查标题、工具名、资源池名和异常类名。追踪默认不记录输入参数、返回值或异常消息。
 
-项目适合小规模固定任务图和单轮工具调用。模型选择、权限隔离、每秒请求速率和动态任务生成由宿主应用负责。
+项目支持小规模固定任务图和有调用上限的多轮 Agent。工具代码由宿主应用负责权限隔离、参数值校验和每秒速率控制。
 
 运行 `python -m unittest discover -s tests -v` 可以执行标准库测试。欢迎提交附带最小复现步骤的 Issue 或 PR。

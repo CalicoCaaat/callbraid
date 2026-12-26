@@ -33,5 +33,21 @@ with sync_playwright() as pw:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
         if width == 390:
             page.screenshot(path="out/mobile.png", full_page=True)
+    page.set_viewport_size({"width": 1320, "height": 870})
+    page.goto(Path("out/recorded.html").resolve().as_uri())
+    assert page.locator(".row").count() == 5
+    assert "817" in page.locator("#usage").inner_text()
+    assert "3 / 3" in page.locator("#metrics").inner_text()
+    page.locator(".row").last.click()
+    assert "485" in page.locator("#detail").inner_text()
+    page.screenshot(path="out/model.png", full_page=True)
+    page.locator("#lang").click()
+    page.screenshot(path="out/model-zh.png", full_page=True)
+    page.locator("#columns button").first.click()
+    assert "817" in page.locator("#usage").inner_text()
+    assert "1.00" in page.locator(".metric").nth(1).inner_text()
+    for width in (1024, 768, 390, 320):
+        page.set_viewport_size({"width": width, "height": 820})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
     assert not errors, errors
     browser.close()

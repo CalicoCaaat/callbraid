@@ -7,7 +7,7 @@ import math
 import time
 from collections import Counter
 from collections.abc import Awaitable, Callable, Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from graphlib import CycleError, TopologicalSorter
 from types import MappingProxyType
 from typing import Any
@@ -33,6 +33,7 @@ class Run:
 
     values: dict[str, Any]
     trace: dict
+    _origin: float = field(default=0.0, repr=False, compare=False)
 
     @property
     def ok(self) -> bool:
@@ -224,4 +225,6 @@ async def run(
             await asyncio.gather(*pending, return_exceptions=True)
     for row in rows:
         row["status"] = queue.done[row["name"]]
-    return Run(values, dict(version=1, title=title, workers=workers, limits=limits, tools=rows))
+    return Run(
+        values, dict(version=1, title=title, workers=workers, limits=limits, tools=rows), origin
+    )

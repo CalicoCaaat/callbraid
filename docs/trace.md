@@ -1,6 +1,6 @@
 # Reading a CallBraid trace
 
-A trace records one nonempty, fixed graph. All times are milliseconds relative to the start of execution. The order of the tools array is the scheduling tie-breaker. The example below models two independent reads and a join. One read fails once and retries.
+A trace records one nonempty, fixed graph. All times are milliseconds relative to the start of execution. The order of the tools array is the scheduling tie-breaker. A recorded agent session can add an optional turns array linking model nodes to request usage. See [model loop accounting](model-loop.md). The example below models two independent reads and a join. One read fails once and retries.
 
 ```json
 {

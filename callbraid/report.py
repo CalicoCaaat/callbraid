@@ -92,10 +92,52 @@ def _replay(trace, order, workers):
     return {"ms": now, "spans": [spans[r["name"]] for r in trace["tools"]]}
 
 
+def _model_stats(trace, lookup):
+    turns = trace.get("turns", [])
+    if not isinstance(turns, list):
+        raise ValueError("turns must be a list")
+    details = {}
+    last_end = 0
+    for turn in turns:
+        name = turn["name"]
+        row = lookup[name]
+        if name in details or row["status"] != "ok" or len(row["attempts"]) != 1:
+            raise ValueError("invalid model turn")
+        attempt = row["attempts"][0]
+        if attempt["start"] < last_end:
+            raise ValueError("overlapping model requests")
+        last_end = attempt["end"]
+        detail = {}
+        for key in ("prompt_tokens", "completion_tokens"):
+            value = turn[key]
+            if value is not None:
+                _number(value, key, integer=True)
+            detail[key] = value
+        details[name] = detail
+    if not details:
+        return None
+
+    def total(key):
+        counts = [d[key] for d in details.values()]
+        return None if None in counts else sum(counts)
+
+    return dict(
+        requests=len(details),
+        calls=len(lookup) - len(details),
+        prompt_tokens=total("prompt_tokens"),
+        completion_tokens=total("completion_tokens"),
+        ms=sum(
+            lookup[n]["attempts"][0]["end"] - lookup[n]["attempts"][0]["start"] for n in details
+        ),
+        turns=details,
+    )
+
+
 def analyze(trace: dict) -> dict:
     """Return measured spans, the dependency lower bound and 1–16 worker forecasts."""
     try:
         order = _check(trace)
+        model = _model_stats(trace, {r["name"]: r for r in trace["tools"]})
     except (TypeError, KeyError, OverflowError, AttributeError) as exc:
         raise ValueError(f"malformed trace: {exc}") from None
     rows = trace["tools"]
@@ -119,6 +161,7 @@ def analyze(trace: dict) -> dict:
         measured={"ms": wall, "spans": spans},
         chain=path[::-1],
         lower_ms=max(score.values()),
+        model=model,
         replay=[_replay(trace, order, n) for n in range(1, min(16, len(rows)) + 1)],
     )
 

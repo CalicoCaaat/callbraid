@@ -17,6 +17,7 @@ For a report change, exercise the offline page with the optional browser smoke t
 python -m pip install playwright
 python -m playwright install chromium
 python -m callbraid demo
+python -m callbraid report examples/deepseek-trace.json -o out/recorded.html
 python tests/browser_smoke.py
 ```
 
