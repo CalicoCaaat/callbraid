@@ -1,0 +1,38 @@
+# Reading a CallBraid trace
+
+A trace records one nonempty, fixed graph. All times are milliseconds relative to the start of execution. The order of the tools array is the scheduling tie-breaker. The example below models two independent reads and a join. One read fails once and retries.
+
+```json
+{
+  "version": 1, "title": "Two reads", "workers": 2, "limits": {"db": 2},
+  "tools": [
+    {"name":"a", "pool":"db", "needs":[], "status":"ok",
+     "attempts":[{"start":0,"end":10,"error":"TimeoutError","retry_ms":5},
+                 {"start":15,"end":25,"error":null}]},
+    {"name":"b", "pool":"db", "needs":[], "status":"ok",
+     "attempts":[{"start":0,"end":12,"error":null}]},
+    {"name":"merge", "pool":null, "needs":["a","b"], "status":"ok",
+     "attempts":[{"start":26,"end":29,"error":null}]}
+  ]
+}
+```
+
+Here the recorded duration is 29 ms. The longest dependency chain runs through a and merge for 28 ms including backoff. Replay at two workers removes 1 ms of dispatch overhead. At one worker, b can start during a's backoff. That gives 10 + 12 + 10 + 3 = 35 ms, not 40 ms.
+
+## Contract
+
+* Labels are nonblank strings up to 160 characters. Names are unique. Each dependency must refer to a different node in a directed acyclic graph.
+* Global and named pool limits are positive integers. Each tool consumes one worker and optionally a slot in one named pool. A null pool uses only a worker.
+* Attempts occupy half-open intervals [start, end). No overlap beyond limits is allowed. A retry requires a failed attempt with a nonnegative retry_ms. A final attempt omits that field.
+* An error is a class name, or null on success. The final attempt determines status (ok or error). Any failed or skipped dependency forces status skipped and an empty attempts list.
+* The CLI rejects malformed traces before replay. Use trusted, reasonably sized files. This implementation scans the graph at each scheduling event and is intended for small agent plans.
+
+## How to interpret the report
+
+**Recorded** spans use a monotonic clock from just before scheduling through the final attempt. Tool duration includes time suspended in I/O. Queue time excludes configured backoff but includes scheduling overhead. The read-only results mapping contains direct parents only. Treat the underlying values as shared.
+
+**What if?** runs a discrete-event replay for 1 through min(16, number of tools) workers. Ready calls run in declaration order, skipping full pools. The replay reuses recorded attempt durations, backoffs and outcomes. It does not invoke tools. It assumes no extra scheduling overhead, no changed contention and no new failures. Estimates can be optimistic, especially against rate-limited APIs. The baseline is the same simulation with one worker.
+
+**Dependency floor** sums each node's busy time and mandatory backoff along the longest path through executed nodes. It ignores queueing and pool contention. A tie shows one longest path. For failed runs the floor describes only the work that actually ran.
+
+The report projects known fields into an offline page. Labels, pool names, exception types and topology remain visible. Inspect them before sharing. Do not distribute an unreviewed trace or arbitrary HTML.

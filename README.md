@@ -1,0 +1,95 @@
+# CallBraid
+
+**How many tools should your agent run at once?** Record one run, then replay the same work at different concurrency limits without calling a model or a tool again.
+
+[![CI](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml/badge.svg)](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml)
+[简体中文](README.zh-CN.md) · [Download offline demo](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [Trace format](docs/trace.md) · [MIT](LICENSE)
+
+![Recorded pull request review with dependency chain, retry and concurrency slider](docs/timeline.png)
+
+## Try it in a minute
+
+Python 3.11+ with no third-party runtime dependencies. The demo uses local async sleeps, so you can run it offline with no API key.
+
+```sh
+git clone https://github.com/CalicoCaaat/callbraid.git
+cd callbraid
+python -m callbraid demo
+```
+
+Open **out/report.html** in your browser. Drag the worker slider from 1 to 4, then up to 9. In this synthetic review, adding workers eventually stops helping because review and summarization have to wait for their inputs. Select **Find duplicates** to inspect a failed attempt, its backoff, and the successful retry.
+
+```sh
+python -m callbraid stats out/trace.json
+python -m callbraid report out/trace.json -o out/rebuilt.html
+```
+
+The one-file report works offline in English and Chinese. It includes no external scripts, fonts or analytics. To use the library in another project, run `python -m pip install .` in this checkout or install the wheel from [Releases](https://github.com/CalicoCaaat/callbraid/releases).
+
+## Handle a model's tool calls
+
+Pass the decoded list of function calls from a Chat Completions style assistant message. The handler registry is explicit. A batch can complete out of order and still return tool messages in request order.
+
+```python
+import asyncio
+from callbraid import dispatch
+
+async def stock(sku):
+    return {"available": {"mug": 12, "hat": 3}[sku]}
+
+calls = [
+    {"id": "a", "type": "function",
+     "function": {"name": "stock", "arguments": '{"sku":"mug"}'}},
+    {"id": "b", "type": "function",
+     "function": {"name": "stock", "arguments": '{"sku":"hat"}'}},
+]
+batch = asyncio.run(dispatch(calls, {"stock": stock}, limits={"stock": 2}, timeout=5))
+print(batch.messages)
+```
+
+Use this for **independent, authorized calls**. The adapter checks names, IDs, JSON arguments and signature binding for the entire batch before dispatch. Your handlers must check argument values, permissions and side effects. A handler can return text or a JSON-serializable value. Handler failures produce a tool message containing only the exception type. [Full example](examples/chat_tools.py).
+
+## When one tool needs another
+
+```python
+import asyncio
+from pathlib import Path
+from callbraid import Tool, render, run
+
+async def read_issue(_):
+    return "Add CSV export"
+
+async def read_ci(_):
+    return "12 tests passed"
+
+async def summarize(inputs):
+    return f"{inputs['issue']} — {inputs['ci']}"
+
+result = asyncio.run(run([
+    Tool("issue", read_issue, pool="git", timeout=5, retries=1),
+    Tool("ci", read_ci, pool="git"),
+    Tool("brief", summarize, needs=("issue", "ci")),
+], workers=4, limits={"git": 2}))
+
+if result.ok:
+    print(result.values["brief"])
+Path("review.html").write_text(render(result.trace), encoding="utf-8")
+```
+
+- **Bound concurrency** globally and per pool. A busy pool does not block unrelated ready calls.
+- **Handle failure** with optional per-attempt timeouts and fixed backoff in seconds. Retries default to zero. By default only TimeoutError and ConnectionError are retryable. Slots are released during backoff. Only retry idempotent work.
+- **Isolate branches** by skipping descendants of failed calls. Cancelling the runner cancels and drains in-flight tasks. Async tools must cooperate with cancellation.
+- **Share timing carefully.** Traces omit arguments, outputs and exception messages. Labels, pool names, exception types and dependencies are visible. Check them before sharing.
+- **Interpret estimates** as fixed-duration simulations. Replay holds outcomes and pool limits constant. The dependency floor ignores resource contention. See [the worked example](docs/trace.md).
+
+CallBraid targets small, fixed plans and batches. It does not choose tools, sandbox their code, enforce requests per second or predict provider load.
+
+## Development
+
+```sh
+python -m unittest discover -s tests -v
+python -m examples.chat_tools
+python -m examples.review_graph
+```
+
+See [Contributing](CONTRIBUTING.md) for the optional browser test and style checks.

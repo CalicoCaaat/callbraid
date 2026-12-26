@@ -1,0 +1,37 @@
+"""Optional visual smoke test. Run after python -m callbraid demo."""
+
+import os
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(channel=os.getenv("BROWSER_CHANNEL") or None)
+    page = browser.new_page(viewport={"width": 1320, "height": 900})
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.on(
+        "request",
+        lambda req: errors.append(req.url) if req.url.startswith("http") else None,
+    )
+    page.goto(Path("out/report.html").resolve().as_uri())
+    assert page.locator(".row").count() == 9
+    page.screenshot(path="out/desktop.png", full_page=True)
+    page.locator("#columns button").first.click()
+    assert page.locator("#count").inner_text() == "1"
+    assert "1.00" in page.locator(".metric").nth(1).inner_text()
+    page.locator("#workers").press("ArrowRight")
+    assert page.locator("#count").inner_text() == "2"
+    page.locator("#actual").click()
+    page.locator(".row").last.click()
+    assert "Write brief" in page.locator("#detail").inner_text()
+    page.locator("#lang").click()
+    assert "实测" in page.locator("#mode").inner_text()
+    page.screenshot(path="out/desktop-zh.png", full_page=True)
+    for width in (1024, 768, 390, 320):
+        page.set_viewport_size({"width": width, "height": 820})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+        if width == 390:
+            page.screenshot(path="out/mobile.png", full_page=True)
+    assert not errors, errors
+    browser.close()

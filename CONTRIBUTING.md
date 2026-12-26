@@ -1,0 +1,25 @@
+# Contributing
+
+Try the demo first. When reporting a scheduling bug, include Python version, worker and pool limits, a small synthetic graph and the expected order. Never post private tool data. English and Chinese issues are welcome.
+
+Run these from the checkout before submitting a change.
+
+```sh
+python -m unittest discover -s tests -v
+python -m pip install ruff==0.17.8
+ruff check callbraid examples tests
+ruff format --check callbraid examples tests
+```
+
+For a report change, exercise the offline page with the optional browser smoke test.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python -m callbraid demo
+python tests/browser_smoke.py
+```
+
+Set BROWSER_CHANNEL to msedge to use an installed Microsoft Edge instead. The test checks the demo, language switch, keyboard controls, mobile overflow and network requests. Screenshots go to out/.
+
+Keep the runtime dependency-free. A replay change should include a hand-calculated example and coverage for ties or failures. Document any exported trace changes in docs/trace.md.

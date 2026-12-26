@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>CallBraid · Timeline</title>
+    <style>
+      :root {
+        --ink: #152e31;
+        --green: #007966;
+        --mute: #536965;
+        --line: #dbe3df;
+        --paper: #f5f7f4;
+        --mono: Consolas, monospace;
+        --orange: #c35222;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font:
+          14px/1.45 system-ui,
+          "Microsoft YaHei",
+          sans-serif;
+      }
+      button,
+      input {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      button {
+        background: none;
+        border: 0;
+        padding: 0;
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #e08a39;
+        outline-offset: 2px;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        background: white;
+      }
+      .wrap {
+        width: min(1190px, 94%);
+        margin: auto;
+      }
+      .flex,
+      header .wrap,
+      .brand,
+      .legend,
+      .controls,
+      .pair {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header .wrap,
+      .pair {
+        justify-content: space-between;
+      }
+      header .wrap {
+        height: 64px;
+      }
+      .brand {
+        font-size: 21px;
+        font-weight: 750;
+        letter-spacing: -0.7px;
+      }
+      .meta,
+      .sub,
+      footer {
+        color: var(--mute);
+        font-size: 13px;
+      }
+      .meta {
+        border-left: 1px solid var(--line);
+        padding-left: 16px;
+        letter-spacing: 0.2px;
+        font-weight: 500;
+      }
+      .lang {
+        font-size: 13px;
+        padding: 6px 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      .heading {
+        margin: 30px 0 20px;
+        flex-wrap: wrap;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font-size: clamp(25px, 3vw, 36px);
+        letter-spacing: -1px;
+        line-height: 1.22;
+      }
+      h2 {
+        font-size: 17px;
+        letter-spacing: -0.3px;
+      }
+      h3 {
+        font-size: 20px;
+        letter-spacing: -0.4px;
+      }
+      .eyebrow {
+        color: var(--green);
+        font: bold 11px var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 1.4px;
+        margin-bottom: 8px;
+      }
+      .controls {
+        gap: 3px;
+        background: #e4eae6;
+        padding: 4px;
+        border-radius: 10px;
+      }
+      .controls button {
+        padding: 8px 16px;
+        font-weight: 600;
+        border-radius: 7px;
+        font-size: 13px;
+      }
+      .controls [aria-pressed="true"] {
+        background: white;
+        box-shadow: 0 1px 4px #193a2c20;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 288px;
+        gap: 16px;
+      }
+      .panel,
+      .metrics {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin-bottom: 18px;
+        padding: 20px 0;
+      }
+      .metric {
+        padding: 0 24px;
+        border-left: 1px solid var(--line);
+      }
+      .metric:first-child {
+        border: 0;
+      }
+      .val {
+        font-size: 30px;
+        letter-spacing: -0.9px;
+        font-weight: 650;
+        font-variant-numeric: tabular-nums;
+      }
+      .metric:nth-child(2) .val {
+        color: var(--green);
+      }
+      #chart {
+        padding: 20px;
+        min-width: 0;
+      }
+      .legend {
+        font-size: 12px;
+        color: var(--mute);
+        flex-wrap: wrap;
+      }
+      .legend span:before {
+        content: "";
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        background: var(--green);
+        border-radius: 3px;
+        margin-right: 5px;
+      }
+      .legend span:nth-child(2):before {
+        background: #9eb7d6;
+      }
+      .legend span:nth-child(3):before {
+        background: #e37837;
+      }
+      .headrow,
+      .row {
+        display: grid;
+        grid-template-columns: 150px 1fr 78px;
+        align-items: center;
+        width: 100%;
+      }
+      .headrow {
+        margin-top: 22px;
+        color: var(--mute);
+        font: 12px var(--mono);
+        padding: 0 8px 10px;
+      }
+      .ticks {
+        display: flex;
+        justify-content: space-between;
+        gap: 2px;
+      }
+      .row {
+        height: 43px;
+        text-align: left;
+        padding: 0 8px;
+        font-size: 13px;
+        border-top: 1px solid #edf2ef;
+      }
+      .row:hover {
+        background: #f5f8f8;
+      }
+      .row.selected {
+        background: #e7f5ef;
+        border-radius: 8px;
+        border-color: transparent;
+      }
+      .row .name {
+        padding-right: 8px;
+        text-overflow: ellipsis;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .time {
+        text-align: right;
+        font: 12px var(--mono);
+        color: var(--mute);
+      }
+      .track {
+        height: 100%;
+        position: relative;
+        background: linear-gradient(to right, #dce4e1 1px, transparent 1px) 0/25% 100%;
+        border-right: 1px solid var(--line);
+      }
+      .bar {
+        position: absolute;
+        top: calc(50% - 9px);
+        height: 18px;
+        border-radius: 5px;
+        min-width: 2px;
+        background: #9eb7d6;
+      }
+      .chain {
+        background: var(--green);
+      }
+      .failed {
+        background: repeating-linear-gradient(120deg, #eb8749 0 5px, #d9632c 5px 9px);
+      }
+      .wait {
+        position: absolute;
+        top: 50%;
+        border-top: 2px dotted #9baba8;
+      }
+      .note {
+        padding-top: 15px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        color: var(--mute);
+        margin-top: 10px;
+      }
+      aside {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+      aside .panel {
+        padding: 19px;
+      }
+      #capacity {
+        color: #f6fffa;
+        background: #103c39;
+        border-color: #103c39;
+      }
+      #capacity .sub {
+        color: #badad2;
+        font-size: 12px;
+      }
+      #capacity b {
+        font: bold 21px var(--mono);
+        color: #99ebca;
+      }
+      #columns {
+        display: flex;
+        gap: 5px;
+        height: 72px;
+        margin: 10px 0 5px;
+        align-items: end;
+      }
+      #columns button {
+        flex: 1;
+        background: #53807b;
+        border-radius: 4px 4px 0 0;
+        min-height: 4px;
+      }
+      #columns button:hover,
+      #columns .on {
+        background: #90e9c3;
+      }
+      input {
+        width: 100%;
+        accent-color: #9ff2cd;
+        margin: 4px 0;
+      }
+      #detail {
+        flex: 1;
+      }
+      #detail .pair {
+        font-size: 13px;
+        margin: 10px 0;
+        align-items: flex-start;
+      }
+      #detail .pair span:last-child {
+        font-family: var(--mono);
+        overflow-wrap: anywhere;
+        text-align: right;
+      }
+      #detail .pair span:first-child {
+        color: var(--mute);
+        flex-shrink: 0;
+      }
+      #detail .error {
+        color: var(--orange);
+      }
+      #detail h3 {
+        margin-bottom: 16px;
+      }
+      footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 19px 0 26px;
+        font-size: 12px;
+      }
+      footer span:last-child {
+        white-space: nowrap;
+      }
+      @media (max-width: 960px) {
+        .grid {
+          grid-template-columns: 100%;
+        }
+        aside {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        .val {
+          font-size: 24px;
+        }
+        .metric {
+          padding: 0 14px;
+        }
+      }
+      @media (max-width: 660px) {
+        .meta,
+        footer span:last-child {
+          display: none;
+        }
+        .metrics {
+          grid-template-columns: 1fr 1fr;
+          gap: 18px 0;
+        }
+        .metric:nth-child(3) {
+          border: 0;
+        }
+        .heading {
+          margin: 18px 0;
+        }
+        .headrow,
+        .row {
+          grid-template-columns: 96px 1fr 58px;
+          padding: 0 2px;
+          font-size: 11px;
+        }
+        .time,
+        .ticks {
+          font-size: 10px;
+        }
+        .ticks span:nth-child(even) {
+          display: none;
+        }
+        #chart {
+          padding: 14px 9px;
+        }
+        #chart > .pair {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 7px;
+        }
+        aside {
+          grid-template-columns: 1fr;
+        }
+        .grid {
+          gap: 12px;
+        }
+        .sub {
+          font-size: 12px;
+        }
+        .legend {
+          font-size: 11px;
+        }
+        .val {
+          font-size: 22px;
+        }
+        .controls button {
+          padding: 7px 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <svg
+            viewBox="0 0 40 40"
+            width="35"
+            height="35"
+            fill="none"
+            stroke-linecap="round"
+            stroke-width="4"
+          >
+            <rect width="40" height="40" rx="11" fill="#103c39" />
+            <path d="M8 11H14C23 11 17 29 26 29H32" stroke="#97ecc7" />
+            <path d="M8 29H14C23 29 17 11 26 11H32" stroke="white" />
+            <path d="M8 20H13M27 20H32" stroke="#ef9760" />
+          </svg>
+          CallBraid <span class="meta" data-t="Tool profiler|工具性能分析"></span>
+        </div>
+        <button class="lang" id="lang">中文</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="pair heading">
+        <div>
+          <div class="eyebrow" id="mode"></div>
+          <h1 id="title"></h1>
+        </div>
+        <div class="controls">
+          <button id="actual" data-t="Recorded|实测记录"></button
+          ><button id="forecast" data-t="What if?|并发模拟"></button>
+        </div>
+      </div>
+      <section class="metrics" id="metrics" aria-live="polite"></section>
+      <div class="grid">
+        <section class="panel" id="chart">
+          <div class="pair">
+            <h2 data-t="Tool timeline|工具时间线"></h2>
+            <div class="legend">
+              <span data-t="Longest chain|最长依赖链"></span><span data-t="Other work|其他调用"></span
+              ><span data-t="Failed attempt|失败尝试"></span>
+            </div>
+          </div>
+          <div id="timeline"></div>
+          <div class="note" id="note"></div>
+        </section>
+        <aside>
+          <section class="panel" id="capacity">
+            <div class="pair">
+              <h2><label for="workers" data-t="Worker limit|并发上限"></label></h2>
+              <b id="count"></b>
+            </div>
+            <div id="columns"></div>
+            <input type="range" id="workers" min="1" step="1" />
+            <div class="pair sub"><span>1</span><span id="max"></span></div>
+            <div class="sub" id="hint"></div>
+          </section>
+          <section class="panel" id="detail" aria-live="polite"></section>
+        </aside>
+      </div>
+      <footer>
+        <span
+          data-t="Replay holds tool durations, retry outcomes and pool limits fixed. Real latency may vary.|模拟固定每次耗时、重试结果和资源池限制，实际延时可能不同。"
+        ></span
+        ><span>CallBraid / v0.1</span>
+      </footer>
+    </main>
+    <script id="trace" type="application/json">
+      __TRACE_JSON__
+    </script>
+    <script>
+      "use strict";
+      const data = JSON.parse(document.getElementById("trace").textContent);
+      const $ = (id) => document.getElementById(id);
+      const make = (tag, cls, txt) => {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (txt !== undefined) n.textContent = txt;
+        return n;
+      };
+      let zh = false,
+        sim = false,
+        selected = Math.max(
+          0,
+          data.tools.findIndex((t) => t.errors.some(Boolean)),
+        );
+      const t = (en, cn) => (zh ? cn : en);
+      const fmt = (n) =>
+        n >= 1000
+          ? (n / 1000).toFixed(2) + " s"
+          : (n > 0 && n < 1 ? n.toFixed(2) : Math.round(n)) + " ms";
+      const slider = $("workers"),
+        max = data.replay.length;
+      slider.max = max;
+      slider.value = Math.min(max, data.workers);
+      $("max").textContent = max;
+      $("title").textContent = data.title;
+      document.title = data.title + " · CallBraid";
+      const idx = new Map(data.tools.map((r, i) => [r.name, i]));
+      const longest = new Set(data.chain);
+      function draw() {
+        document.documentElement.lang = zh ? "zh-CN" : "en";
+        $("lang").textContent = zh ? "English" : "中文";
+        document
+          .querySelectorAll("[data-t]")
+          .forEach((n) => (n.textContent = n.dataset.t.split("|")[+zh]));
+        const n = +slider.value,
+          view = sim ? data.replay[n - 1] : data.measured;
+        const wall = view.ms,
+          total = data.tools.length,
+          serial = data.replay[0].ms;
+        $("actual").setAttribute("aria-pressed", !sim);
+        $("forecast").setAttribute("aria-pressed", sim);
+        $("mode").textContent = sim
+          ? t("Simulated timeline", "模拟时间线")
+          : t("Recorded timeline", "实测时间线");
+        $("count").textContent = sim ? n : data.workers;
+        const retries = data.tools.reduce((s, r) => s + Math.max(0, r.errors.length - 1), 0);
+        const ok = data.tools.filter((r) => r.status === "ok").length;
+        const metrics = [
+          [sim ? t("Predicted time", "预计耗时") : t("Elapsed time", "实测耗时"), fmt(wall)],
+          [t("vs. 1 worker (est.)", "相对单并发（估算）"), wall ? (serial / wall).toFixed(2) + "×" : "—"],
+          [t("Dependency floor", "依赖耗时下界"), fmt(data.lower_ms)],
+          [t("Successful tools", "成功工具数"), ok + " / " + total],
+        ];
+        $("metrics").replaceChildren(
+          ...metrics.map(([title, val]) => {
+            const el = make("div", "metric");
+            el.append(make("div", "sub", title), make("div", "val", val));
+            return el;
+          }),
+        );
+        const h = make("div", "headrow"),
+          ticks = make("div", "ticks");
+        for (let i = 0; i < 5; i++) ticks.append(make("span", "", i ? fmt((wall * i) / 4) : "0"));
+        h.append(make("span", "", t("TOOL", "工具")), ticks, make("span", "time", t("BUSY", "执行耗时")));
+        const lines = [h],
+          pct = (x) => (wall ? (x / wall) * 100 : 0) + "%";
+        const busy = (i) => view.spans[i].reduce((s, [a, b]) => s + b - a, 0);
+        data.tools.forEach((r, i) => {
+          const line = make("button", "row" + (i === selected ? " selected" : ""));
+          line.title = r.name;
+          line.setAttribute("aria-pressed", i === selected);
+          const track = make("span", "track"),
+            spans = view.spans[i];
+          spans.forEach(([a, b], j) => {
+            if (j) {
+              const w = make("span", "wait");
+              w.style.left = pct(spans[j - 1][1]);
+              w.style.width = pct(a - spans[j - 1][1]);
+              track.append(w);
+            }
+            const block = make(
+              "span",
+              "bar " + (r.errors[j] ? "failed" : longest.has(r.name) ? "chain" : ""),
+            );
+            block.style.left = pct(a);
+            block.style.width = pct(b - a);
+            block.title = fmt(a) + " – " + fmt(b) + (r.errors[j] ? " · " + r.errors[j] : "");
+            track.append(block);
+          });
+          line.append(
+            make("span", "name", r.name),
+            track,
+            make("span", "time", spans.length ? fmt(busy(i)) : t("Skipped", "跳过")),
+          );
+          line.onclick = () => {
+            selected = i;
+            draw();
+            $("timeline").children[i + 1].focus({ preventScroll: true });
+          };
+          lines.push(line);
+        });
+        $("timeline").replaceChildren(...lines);
+        $("note").textContent =
+          t(
+            "Select a tool to inspect it. Dotted gaps show retry waits.",
+            "点击工具查看详情。虚线表示两次尝试之间的等待。",
+          ) +
+          " · " +
+          retries +
+          t(retries === 1 ? " retry" : " retries", " 次重试");
+        const peak = Math.max(...data.replay.map((v) => v.ms), 1);
+        $("columns").replaceChildren(
+          ...data.replay.map((v, i) => {
+            const bar = make("button", i === n - 1 && (sim || data.workers <= max) ? "on" : "");
+            bar.style.height = (v.ms / peak) * 100 + "%";
+            bar.title = i + 1 + t(" workers · ", " 并发 · ") + fmt(v.ms);
+            bar.setAttribute("aria-label", bar.title);
+            bar.onclick = () => {
+              slider.value = i + 1;
+              sim = true;
+              draw();
+              $("columns").children[i].focus({ preventScroll: true });
+            };
+            return bar;
+          }),
+        );
+        $("hint").textContent = t(
+          "Estimated time by worker count. Move the slider to replay.",
+          "柱高表示预计耗时。拖动滑块模拟不同并发数。",
+        );
+        const r = data.tools[selected],
+          spans = view.spans[selected];
+        const detail = $("detail");
+        detail.replaceChildren(
+          make("div", "eyebrow", t("Tool details", "工具详情")),
+          make("h3", "", r.name),
+        );
+        function pair(a, b, cls) {
+          const el = make("div", "pair");
+          el.append(make("span", "", a), make("span", cls, b));
+          detail.append(el);
+        }
+        const ready = Math.max(0, ...r.needs.map((dep) => view.spans[idx.get(dep)].at(-1)?.[1] || 0));
+        pair(
+          t("Status", "状态"),
+          { ok: t("Success", "成功"), error: t("Failed", "失败"), skipped: t("Skipped", "跳过") }[
+            r.status
+          ],
+        );
+        pair(t("Pool / limit", "资源池 / 上限"), r.pool ? r.pool + " / " + data.limits[r.pool] : "—");
+        pair(t("Needs", "依赖"), r.needs.join(", ") || "—");
+        if (spans.length) {
+          pair(
+            t("Queue time", "排队时间"),
+            fmt(
+              Math.max(0, spans.at(-1)[1] - ready - busy(selected) - r.delays.reduce((a, b) => a + b, 0)),
+            ),
+          );
+          pair(t("Backoff", "重试退避"), fmt(r.delays.reduce((a, b) => a + b, 0)));
+          spans.forEach(([a, b], i) =>
+            pair(
+              "#" + (i + 1),
+              [r.errors[i], fmt(b - a)].filter(Boolean).join(" · "),
+              r.errors[i] ? "error" : "",
+            ),
+          );
+        }
+      }
+      $("lang").onclick = () => {
+        zh = !zh;
+        draw();
+      };
+      $("actual").onclick = () => {
+        sim = false;
+        slider.value = Math.min(max, data.workers);
+        draw();
+      };
+      $("forecast").onclick = slider.oninput = () => {
+        sim = true;
+        draw();
+      };
+      draw();
+    </script>
+  </body>
+</html>
