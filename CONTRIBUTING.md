@@ -31,6 +31,8 @@ python -m benchmarks.dashboard --online
 python -m callbraid report examples/context-mixed.json -o out/context-mixed.html
 python -m callbraid report examples/context-live.json -o out/context-live.html
 python -m benchmarks.dashboard --context
+python -m callbraid report examples/budget-live.json -o out/budget-live.html
+python -m benchmarks.budget_stats
 python tests/browser_smoke.py
 ```
 

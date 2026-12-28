@@ -4,6 +4,21 @@
 
 [English](README.md) · [下载交互式演示](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [追踪格式与算法](docs/trace.md) · [MIT 许可证](LICENSE)
 
+## v0.8 成本约束与离线策略评估
+
+为一批智能体任务设置总预算。调度器先为剩余轮次预留基础方案的开销，再按实际消耗调整后续选择。已有随机日志时，可通过 IPS、SNIPS 和双重稳健估计评估固定策略，用历史数据初始化在线学习。
+
+```sh
+python -m callbraid budget --rounds 8 --target 1000
+python -m benchmarks.budget_stats
+```
+
+两条命令都可在源码目录中离线运行。打开 **out/budget/report.html** 查看账本，或在 **out/budget-comparison.html** 中切换 15 种配置，查看配对差值和置信区间。
+
+与 v0.7 相比，完整版本平均少用 **16.7%** 的模拟 token，耗时增加 **12.3%**。120 条模拟任务流均满足预算。预算约束依赖可信的成本上界和完整的用量记录。DeepSeek 小样本实测中，专门采集日志的开销超过本批任务节省的用量。
+
+[中文实验报告与原始数据](benchmarks/BUDGET.md) · [算法与接口](docs/budget.md) · [下载双语交互看板](https://github.com/CalicoCaaat/callbraid/releases/download/v0.8.0/budget-comparison.html)
+
 ## v0.7 上下文感知、安全探索与 Pareto 筛选
 
 调度器按输入长度和运行前的压力估计分别学习，限制每组的探索次数。当新方案触发风险限制时，下一轮回退到基线。可以指定相关任务作为迁移来源，经验的影响随本地反馈增加而减弱。选择前先比较耗时、P95、成本和工作位占用率，排除被其他已知方案全面超越的选项。

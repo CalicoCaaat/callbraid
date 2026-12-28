@@ -129,3 +129,39 @@ async def learn_demo(
             f"{item['round']:3}  {item['profile']:10} {item['reason']:8} {item['wall_ms']:6.1f} ms  {item['tokens']:4} simulated tokens  reward {item['reward']:.3f}"
         )
     return prior, optimizer.snapshot()
+
+
+async def budget_demo(rounds, target):
+    from dataclasses import replace
+
+    import callbraid as cb
+
+    scheduler = cb.BudgetedScheduler(
+        [Profile("economy"), Profile("quick", routes={v: k for k, v in ROUTES.items()})],
+        target=target,
+        horizon=rounds,
+        bounds={"economy": 240, "quick": 1920},
+        objective=Objective(*PRIORITIES["speed"], wall_ms=100, p95_ms=40, cost_target=1000),
+        metered=METERED,
+    )
+    traces = []
+    for step in range(rounds):
+        tasks, roles, caps = synthetic(cb, 8000 + step, 6)
+        jobs = [replace(t, agent=ROUTES.get(t.agent, t.agent)) for t in tasks]
+        run = await scheduler.run(
+            jobs,
+            roles,
+            capacities=caps,
+            scope="budget-demo",
+            workers=6,
+            policy=Predictive(start=6),
+            verify=verified,
+            title="Token budget",
+        )
+        item = run.trace["team"]["learning"]
+        ledger = item["budget"]
+        print(
+            f"{step + 1:3} {item['profile']:8} spent {ledger['spent']}  remaining {ledger['remaining']}  held {ledger['held']}  price {ledger['next_price']:.3f}"
+        )
+        traces.append(run.trace)
+    return traces, scheduler.snapshot()

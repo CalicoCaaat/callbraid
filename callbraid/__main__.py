@@ -6,11 +6,12 @@ import json
 from pathlib import Path
 
 from .adaptive import Adaptive
+from .budget import BudgetError
 from .chat import ChatClient, ChatError
 from .cluster_demo import cluster_run
 from .crew_demo import inventory_run
 from .demo import demo
-from .learning_demo import PRIORITIES, learn_demo
+from .learning_demo import PRIORITIES, budget_demo, learn_demo
 from .live import inventory
 from .report import analyze, render
 from .team import Predictive
@@ -65,6 +66,11 @@ def main(argv=None):
     context.add_argument("--scope", default="demo")
     context.add_argument("--transfer-from")
     context.add_argument("--probe-share", type=float, default=0.4)
+    budget = commands.add_parser("budget", help="run a finite simulated token budget offline")
+    budget.add_argument("--rounds", type=int, default=8)
+    budget.add_argument("--target", type=int, default=1000)
+    budget.add_argument("--out", type=Path, default=Path("out/budget"))
+    budget.set_defaults(resume=None)
     for cmd in (live, example):
         cmd.add_argument(
             "--adaptive", action="store_true", help="adapt tool concurrency up to --workers"
@@ -78,7 +84,7 @@ def main(argv=None):
     stats.add_argument("trace", type=Path)
     args = cli.parse_args(argv)
     try:
-        if args.command in ("learn", "context"):
+        if args.command in ("learn", "context", "budget"):
             if not 1 <= args.rounds <= 1000:
                 cli.error("choose 1 to 1000 rounds")
             if args.resume and args.resume.resolve() in {
@@ -96,7 +102,12 @@ def main(argv=None):
                     scope=args.scope,
                     transfer_from=args.transfer_from,
                 )
-            traces, state = asyncio.run(learn_demo(args.priority, args.rounds, state, **opts))
+            if args.command == "budget":
+                traces, state = asyncio.run(budget_demo(args.rounds, args.target))
+            else:
+                traces, state = asyncio.run(
+                    learn_demo(args.priority, args.rounds, state, **opts)
+                )
             if (
                 args.command == "context"
                 and args.transfer_from
@@ -209,7 +220,7 @@ def main(argv=None):
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(html, encoding="utf-8")
         print(f"Open {output.resolve().as_uri()}")
-    except (ValueError, OSError, ChatError) as exc:
+    except (ValueError, OSError, ChatError, BudgetError) as exc:
         cli.error(str(exc))
 
 

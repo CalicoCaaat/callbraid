@@ -3,16 +3,24 @@
 from .adaptive import Adaptive, Overloaded
 from .agent import Session, agent
 from .batch import Batch, dispatch
+from .budget import BudgetedScheduler, BudgetError
 from .chat import ChatClient, ChatError
 from .contextual import Context, ContextualScheduler, Guardrails, pareto_front
 from .core import Run, Tool, run
 from .nodes import Node, OutcomeUnknown, RemoteError, Unavailable, serve
+from .ope import Estimate, Evaluation, LoggedAction, evaluate
 from .optimize import Objective, OnlineScheduler, Profile
 from .report import analyze, render
 from .team import Predictive, Specialist, Task, run_team
 from .trust import Confidence
 
 __all__ = [
+    "LoggedAction",
+    "Estimate",
+    "Evaluation",
+    "evaluate",
+    "BudgetedScheduler",
+    "BudgetError",
     "Context",
     "ContextualScheduler",
     "Guardrails",

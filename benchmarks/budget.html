@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CallBraid 08 / Budget study</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #152d32;
+        --teal: #006959;
+        --rust: #ab461c;
+        --rule: #cedbd6;
+      }
+      body {
+        background: #f3f5ef;
+        color: var(--ink);
+        margin: auto;
+        padding: 24px;
+        max-width: 1120px;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      .bar,
+      .row,
+      .facts,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        font-weight: 750;
+        letter-spacing: 0.1em;
+        padding-bottom: 17px;
+        border-bottom: 2px solid;
+      }
+      button,
+      select {
+        color: inherit;
+        background: white;
+        border: 1px solid #9eafa9;
+        border-radius: 6px;
+        padding: 8px 12px;
+        font: inherit;
+        cursor: pointer;
+        max-width: 100%;
+      }
+      h1 {
+        font-size: clamp(26px, 4.2vw, 46px);
+        letter-spacing: -0.035em;
+        line-height: 1.2;
+        margin: 26px 0 8px;
+      }
+      p {
+        margin: 6px 0 16px;
+        color: #4d6261;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+      .facts {
+        background: var(--ink);
+        border-radius: 14px;
+        padding: 20px;
+        color: white;
+        margin: 20px 0;
+      }
+      .facts div {
+        flex: 1;
+        min-width: 135px;
+      }
+      .facts strong {
+        display: block;
+        color: #a6f4d9;
+        font-size: 27px;
+      }
+      small {
+        font-size: 13px;
+      }
+      section {
+        padding: 22px;
+        background: white;
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        margin: 16px 0;
+      }
+      .bar {
+        justify-content: flex-start;
+        margin: 12px 0;
+      }
+      .bar select {
+        background: #f6f8f6;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 190px 1fr 255px;
+        border-bottom: 1px solid #e4ece7;
+        padding: 7px 0;
+        font-size: 14px;
+      }
+      .track {
+        height: 20px;
+        position: relative;
+        background: #f4f7f5;
+        border-radius: 5px;
+      }
+      .zero,
+      .ci,
+      .point {
+        position: absolute;
+      }
+      .zero {
+        border-left: 1px dashed #536964;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+      }
+      .ci {
+        top: 8px;
+        height: 4px;
+        background: currentColor;
+        border-radius: 3px;
+      }
+      .point {
+        top: 4px;
+        width: 12px;
+        height: 12px;
+        border: 1px solid white;
+        border-radius: 50%;
+        background: currentColor;
+        transform: translateX(-50%);
+      }
+      .num {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .ref {
+        font-weight: 750;
+      }
+      #hint {
+        margin: 12px 0 0;
+        font-size: 13px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .grid section {
+        margin: 0;
+        min-width: 0;
+      }
+      table {
+        width: 100%;
+        text-align: right;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        border-bottom: 1px solid var(--rule);
+        padding: 9px 0;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      footer {
+        padding: 20px 0;
+        font-size: 13px;
+      }
+      @media (max-width: 820px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .row {
+          grid-template-columns: 1fr auto;
+          font-size: 13px;
+          gap: 6px;
+        }
+        .track {
+          grid-column: 1/-1;
+          grid-row: 2;
+        }
+        .facts strong {
+          font-size: 23px;
+        }
+        body {
+          padding: 12px;
+        }
+        section {
+          padding: 14px;
+        }
+      }
+      @media (max-width: 480px) {
+        .row {
+          display: flex;
+          gap: 4px;
+        }
+        .track {
+          order: 3;
+          width: 100%;
+        }
+        .num {
+          margin-left: auto;
+        }
+        table {
+          font-size: 12px;
+        }
+        .facts {
+          padding: 14px;
+        }
+        .facts div {
+          min-width: 110px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header><span>CALLBRAID &nbsp; / &nbsp; 08</span><button id="lang">中文</button></header>
+    <h1 id="title"></h1>
+    <p id="lead"></p>
+    <div class="facts" id="facts"></div>
+    <section>
+      <h2 id="chart"></h2>
+      <div class="bar">
+        <select id="scene" aria-label="Environment"></select
+        ><select id="metric" aria-label="Outcome"></select
+        ><select id="mode" aria-label="Contrast"></select>
+      </div>
+      <div id="plot" aria-live="polite"></div>
+      <p id="hint"></p>
+    </section>
+    <div class="grid">
+      <section id="live"></section>
+      <section id="ope"></section>
+    </div>
+    <footer id="foot"></footer>
+    <script>
+      const data = "__STUDY__",
+        $ = (id) => document.getElementById(id);
+      let zh = false;
+      const t = (a, b) => (zh ? b : a);
+      const f = (x, n = 2) => x.toFixed(n);
+      function options(id, items) {
+        const el = $(id),
+          val = el.value;
+        el.replaceChildren(...Object.entries(items).map(([key, label]) => new Option(label, key)));
+        if (val) el.value = val;
+      }
+      function draw() {
+        const names = {
+          v07: "v0.7",
+          full: "v0.8",
+          cheap: t("Fixed cheap", "固定低成本"),
+          mixed: t("Fixed mixed", "固定混合"),
+          fast: t("Fixed fast", "固定高速"),
+          uniform: t("Uniform random", "均匀随机"),
+          epsilon: t("ε-greedy", "ε 贪心"),
+          ucb: t("Pooled UCB", "合并上下文 UCB"),
+          affordable: t("Budgeted greedy", "预算贪心"),
+          reserve_only: t("Reserve only · extra", "仅预留 · 补充实验"),
+          no_price: t("Without price", "去动态价格"),
+          no_log: t("Without DR prior", "去 DR 先验"),
+          no_reserve: t("Without reserve", "去预算预留"),
+          tight: t("Target 750", "目标 750"),
+          loose: t("Target 1250", "目标 1250"),
+        };
+        const scene = $("scene").value,
+          k = $("metric").value,
+          delta = $("mode").value === "delta",
+          rows = data.study[scene];
+        const vals = Object.keys(names)
+          .filter((p) => !delta || p !== "full")
+          .map((p) => [p, rows[p][k][delta ? "delta" : "mean"].slice(0, 3)]);
+        const scale = Math.max(0.00001, ...vals.flatMap(([, v]) => v.map(Math.abs)));
+        const pos = (x) => (delta ? 50 + (48 * x) / scale : 2 + (96 * x) / scale);
+        function fmt(x) {
+          return (
+            (x > 0 && delta ? "+" : "") +
+            f(k === "breach" ? 100 * x : x, k === "reward" ? 4 : k === "breach" ? 1 : 2)
+          );
+        }
+        $("plot").innerHTML = vals
+          .map(([p, [v, lo, hi]]) => {
+            const hue =
+              !delta || v === 0
+                ? "var(--ink)"
+                : (k === "reward" ? v > 0 : v < 0)
+                  ? "var(--teal)"
+                  : "var(--rust)";
+            return (
+              '<div class="row ' +
+              (["v07", "full"].includes(p) ? "ref" : "") +
+              '"><span>' +
+              names[p] +
+              '</span><div class="track" style="color:' +
+              hue +
+              '">' +
+              (delta ? '<i class="zero"></i>' : "") +
+              '<i class="ci" style="left:' +
+              pos(lo) +
+              "%;width:" +
+              (pos(hi) - pos(lo)) +
+              '%"></i><i class="point" style="left:' +
+              pos(v) +
+              '%"></i></div><span class="num" style="color:' +
+              hue +
+              '">' +
+              fmt(v) +
+              " &nbsp; [" +
+              fmt(lo) +
+              ", " +
+              fmt(hi) +
+              "]</span></div>"
+            );
+          })
+          .join("");
+        $("hint").textContent =
+          t(
+            "Dots show means. Lines show 95% bootstrap intervals from 40 seed blocks. ",
+            "圆点表示均值，横线为按 40 个种子区组重采样的 95% 置信区间。",
+          ) +
+          (delta
+            ? t("Green favors v0.8. The dashed line marks zero. ", "绿色表示 v0.8 更优，虚线标记零差异。")
+            : "") +
+          t(
+            "Breach differences are percentage points. Sweeps use their own caps.",
+            "超支率之差按百分点计算。预算扫描组按各自的上限判定。",
+          );
+      }
+      function table(cols, rows) {
+        return (
+          "<table><thead><tr>" +
+          cols.map((c) => "<th>" + c + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          rows.map((row) => "<tr>" + row.map((v) => "<td>" + v + "</td>").join("") + "</tr>").join("") +
+          "</tbody></table>"
+        );
+      }
+      function render() {
+        document.documentElement.lang = zh ? "zh-CN" : "en";
+        $("lang").textContent = t("中文", "English");
+        $("title").textContent = t(
+          "How much time does a token budget cost?",
+          "控制 token 预算要多花多少时间？",
+        );
+        $("lead").textContent = t(
+          "Simulation · 3 environments × 40 seeds × 48 graphs per policy. The main budget is 48,000 tokens per stream.",
+          "模拟实验 · 每组 3 种环境 × 40 个种子 × 48 轮。主实验为每条任务流分配 48,000 个 token。",
+        );
+        const rows = data.study.all;
+        const pct = (k) => {
+          const x = (rows.full[k].mean[0] / rows.v07[k].mean[0] - 1) * 100;
+          return (x > 0 ? "+" : "") + f(x, 1) + "%";
+        };
+        $("facts").innerHTML = [
+          [t("Tokens vs v0.7", "相对 v0.7 的用量"), pct("tokens")],
+          [t("Wall time vs v0.7", "相对 v0.7 的耗时"), pct("wall_ms")],
+          [t("v0.8 over budget", "v0.8 超支流数"), Math.round(rows.full.breach.mean[0] * 120) + " / 120"],
+          [
+            t("No reserve · over budget", "去掉预留后超支流数"),
+            Math.round(rows.no_reserve.breach.mean[0] * 120) + " / 120",
+          ],
+        ]
+          .map(([a, b]) => "<div><small>" + a + "</small><strong>" + b + "</strong></div>")
+          .join("");
+        $("chart").textContent = t("Compare policies and ablations", "策略对比与消融实验");
+        options("scene", {
+          all: t("All environments", "全部环境"),
+          stationary: t("Stationary", "稳态"),
+          burst: t("Burst", "突发压力"),
+          shift: t("Hidden shift", "隐性漂移"),
+        });
+        options("metric", {
+          tokens: t("Tokens / graph", "每轮 token"),
+          wall_ms: t("Wall time · ms", "总耗时 · ms"),
+          p95_ms: t("Task P95 · ms", "任务 P95 · ms"),
+          reward: t("Reward", "综合得分"),
+          breach: t("Over budget · %", "超支率 · %"),
+        });
+        options("mode", {
+          delta: t("v0.8 minus row", "v0.8 减去各行"),
+          mean: t("Absolute means", "各组均值"),
+        });
+        draw();
+        const log = data.live.log,
+          o = data.ope;
+        $("live").innerHTML =
+          "<h2>" +
+          t("Live · DeepSeek Flash", "实测 · DeepSeek Flash") +
+          "</h2><p>" +
+          t("One stream per version. Descriptive only.", "每版仅一条任务流，仅作描述性比较。") +
+          "</p>" +
+          table(
+            [t("Run", "组别"), t("Correct", "正确"), "Tokens", t("Mean ms", "均值 ms")],
+            ["log", "v07", "full"].map((p, i) => {
+              let r = data.live[p];
+              return [
+                [t("History", "日志"), "v0.7", "v0.8"][i],
+                r.correct + "/" + r.n,
+                r.tokens,
+                f(r.wall_ms, 1),
+              ];
+            }),
+          ) +
+          "<p>" +
+          t("Including data collection, v0.8 used ", "计入日志采集后，v0.8 共消耗 ") +
+          (log.tokens + data.live.full.tokens) +
+          t(" tokens.</p>", " tokens。</p>");
+        $("ope").innerHTML =
+          "<h2>" +
+          t("Offline · Fixed policy", "离线评估 · 固定策略") +
+          "</h2><p>" +
+          t("Mean absolute error across 120 synthetic logs.", "120 份模拟日志上的平均绝对误差。") +
+          "</p>" +
+          table(
+            [t("Estimator", "估计方法"), "Tokens", t("Reward", "综合得分")],
+            ["ips", "snips", "dr"].map((m) => [
+              m.toUpperCase(),
+              f(o["cost_" + m].mae),
+              f(o["reward_" + m].mae, 4),
+            ]),
+          ) +
+          "<p>" +
+          t("Mean effective sample size ", "平均有效样本量 ") +
+          f(o.ess, 1) +
+          " / 120</p>";
+        $("foot").textContent = t(
+          "Exploratory contrasts · 5,000 paired bootstrap draws · Token counts do not measure provider charges.",
+          "探索性比较 · 5,000 次配对重采样 · token 用量不能直接换算为实际账单。",
+        );
+      }
+      $("lang").onclick = () => {
+        zh = !zh;
+        render();
+      };
+      for (const id of ["scene", "metric", "mode"]) $(id).onchange = draw;
+      render();
+    </script>
+  </body>
+</html>

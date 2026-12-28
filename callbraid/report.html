@@ -640,7 +640,7 @@
         <span
           data-t="Replay holds tool durations, retry outcomes and pool limits fixed. Real latency may vary.|模拟固定每次耗时、重试结果和资源池限制，实际延时可能不同。"
         ></span
-        ><span>CallBraid / v0.7</span>
+        ><span>CallBraid / v0.8</span>
       </footer>
     </main>
     <script id="trace" type="application/json">
@@ -748,6 +748,26 @@
             t("Worker occupancy ", "工作位占用率 ") + (item.utilization * 100).toFixed(1) + "%",
           ].join("  /  ");
           $("learning").replaceChildren(make("strong", "", header), make("div", "sub", line));
+          const b = item.budget;
+          if (b) {
+            $("learning").append(
+              make("strong", "", t("Stream budget · ", "总预算 · ") + b.completed + " / " + b.horizon),
+              make(
+                "div",
+                "",
+                [
+                  t("Spent ", "已用 ") + b.spent.toFixed(2),
+                  t("Remaining ", "剩余 ") + b.remaining.toFixed(2),
+                  b.reserve
+                    ? t("Held ", "预留 ") + b.held.toFixed(2)
+                    : t("Reserve disabled", "预留已关闭"),
+                  t("Price ", "影子价格 ") + b.price.toFixed(3) + " → " + b.next_price.toFixed(3),
+                  t("Offline priors ", "离线先验 ") + (b.offline.join(", ") || "—"),
+                  t("Over budget ", "预算排除 ") + (b.excluded.join(", ") || "—"),
+                ].join(" · "),
+              ),
+            );
+          }
           const d = item.decision;
           if (d) {
             const gate = {

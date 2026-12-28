@@ -50,6 +50,9 @@ jobs:
       - run: callbraid report examples/context-mixed.json -o out/context-mixed.html
       - run: callbraid report examples/context-live.json -o out/context-live.html
       - run: python -m benchmarks.dashboard --context
+      - run: callbraid budget --rounds 4
+      - run: callbraid report examples/budget-live.json -o out/budget-live.html
+      - run: python -m benchmarks.budget_stats
   style:
     runs-on: ubuntu-latest
     timeout-minutes: 5

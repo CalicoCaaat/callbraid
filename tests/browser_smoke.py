@@ -161,5 +161,22 @@ with sync_playwright() as pw:
     page.locator("#tabs button").last.click()
     assert page.locator("#map button").count() == 6
     assert page.locator("#choice option").count() == 2
+    page.set_viewport_size({"width": 1200, "height": 940})
+    page.goto(Path("out/budget-live.html").resolve().as_uri())
+    page.locator("#lang").click()
+    assert "离线先验" in page.locator("#learning").inner_text()
+    page.goto(Path("out/budget-comparison.html").resolve().as_uri())
+    assert "-193.43" in page.locator("#plot").inner_text()
+    page.locator("#lang").click()
+    assert "2474" in page.locator("#live").inner_text()
+    page.screenshot(path="out/budget-zh.png", full_page=True)
+    page.locator("#scene").select_option("shift")
+    page.locator("#metric").select_option("wall_ms")
+    assert "+6.92" in page.locator("#plot").inner_text()
+    page.locator("#mode").select_option("mean")
+    assert page.locator(".row").count() == 15
+    for width in (768, 390, 320):
+        page.set_viewport_size({"width": width, "height": 820})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     browser.close()

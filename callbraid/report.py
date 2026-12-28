@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import heapq
 import json
+import math
 from collections import Counter
 from importlib.resources import files
 
@@ -282,6 +283,51 @@ def _decision(d, step):
     }
 
 
+def _budget(b, item):
+    for k in ("spent", "held", "bound", "price", "next_price"):
+        _number(b[k], k)
+    for k in ("completed", "horizon"):
+        _number(b[k], k, integer=True, minimum=1)
+    _number(b["target"], "target", minimum=1e-9)
+    _number(b["remaining"], "remaining", minimum=-b["spent"])
+    if (
+        type(b["reserve"]) is not bool
+        or b["completed"] > b["horizon"]
+        or item["cost"] is None
+        or item["cost"] > min(b["bound"], b["spent"])
+        or not math.isclose(
+            b["spent"] + b["remaining"], b["target"] * b["horizon"], abs_tol=1e-9
+        )
+        or (b["reserve"] and b["remaining"] + 1e-9 < b["held"] + b["bound"] - item["cost"])
+        or (not b["reserve"] and b["held"] != 0)
+    ):
+        raise ValueError("inconsistent stream budget")
+    for k in ("excluded", "offline"):
+        if not isinstance(b[k], list):
+            raise ValueError("invalid budget labels")
+        for name in b[k]:
+            _label(name)
+    if item["profile"] in b["excluded"]:
+        raise ValueError("excluded profile was run")
+    return {
+        k: b[k]
+        for k in (
+            "spent",
+            "held",
+            "bound",
+            "price",
+            "next_price",
+            "completed",
+            "horizon",
+            "target",
+            "remaining",
+            "reserve",
+            "excluded",
+            "offline",
+        )
+    }
+
+
 def _learning(item, workers):
     from .optimize import Objective
 
@@ -327,6 +373,8 @@ def _learning(item, workers):
     }
     if "decision" in item:
         result["decision"] = _decision(item["decision"], item["round"])
+    if "budget" in item:
+        result["budget"] = _budget(item["budget"], item)
     return result
 
 

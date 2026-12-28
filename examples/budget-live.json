@@ -1,0 +1,168 @@
+{
+  "version": 1,
+  "title": "Record validation / DeepSeek Flash",
+  "workers": 2,
+  "limits": {
+    "brief": 1,
+    "detail": 2,
+    "merge": 1
+  },
+  "tools": [
+    {
+      "name": "left",
+      "pool": "detail",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.1617,
+          "error": null,
+          "end": 709.7651,
+          "units": 2
+        }
+      ],
+      "agent": "detail",
+      "status": "ok"
+    },
+    {
+      "name": "right",
+      "pool": "detail",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.3417,
+          "error": null,
+          "end": 524.2686,
+          "units": 2
+        }
+      ],
+      "agent": "detail",
+      "status": "ok"
+    },
+    {
+      "name": "join",
+      "pool": "merge",
+      "needs": [
+        "left",
+        "right"
+      ],
+      "attempts": [
+        {
+          "start": 709.8686,
+          "error": null,
+          "end": 709.8812,
+          "units": 1
+        }
+      ],
+      "agent": "merge",
+      "status": "ok"
+    }
+  ],
+  "team": {
+    "scope": "records",
+    "sources": 0,
+    "estimates_ms": {},
+    "windows": {
+      "detail": {
+        "target_ms": null,
+        "events": [
+          {
+            "at": 0,
+            "limit": 2,
+            "reason": "start"
+          }
+        ]
+      },
+      "merge": {
+        "target_ms": null,
+        "events": [
+          {
+            "at": 0,
+            "limit": 1,
+            "reason": "start"
+          }
+        ]
+      }
+    },
+    "usage": {
+      "right": {
+        "requests": 1,
+        "tokens": 70
+      },
+      "left": {
+        "requests": 1,
+        "tokens": 66
+      }
+    },
+    "recorded_at": 1798460746.623824,
+    "learning": {
+      "profile": "parallel",
+      "reason": "exploit",
+      "round": 12,
+      "decision": {
+        "bucket": "short-quiet",
+        "gate": "open",
+        "blocked": [],
+        "front": [
+          "compact",
+          "parallel"
+        ],
+        "priors": [],
+        "points": {
+          "compact": [
+            1291.9945468172928,
+            785.6365883911736,
+            32.90726368677275,
+            0.49958620506402845
+          ],
+          "parallel": [
+            617.1633170544469,
+            616.2567998196968,
+            136.39540443419327,
+            0.9251429870561726
+          ]
+        },
+        "pareto": true,
+        "probes": 1,
+        "breach": false,
+        "rejected": false
+      },
+      "budget": {
+        "excluded": [],
+        "offline": [
+          "compact",
+          "parallel"
+        ],
+        "target": 94,
+        "price": 0.0,
+        "reserve": true,
+        "held": 0,
+        "spent": 1016,
+        "remaining": 112,
+        "completed": 12,
+        "horizon": 12,
+        "bound": 216,
+        "next_price": 0.053617021276595754
+      },
+      "workers": 2,
+      "objective": {
+        "wall": 0.65,
+        "tail": 0.2,
+        "cost": 0.1,
+        "utilization": 0.05,
+        "wall_ms": 1800,
+        "p95_ms": 1000,
+        "cost_target": 94,
+        "per_token": 1,
+        "per_request": 0
+      },
+      "wall_ms": 710.553599987179,
+      "p95_ms": 709.6034,
+      "utilization": 0.8680153756326457,
+      "tokens": 136,
+      "requests": 2,
+      "cost": 136,
+      "status": "ok",
+      "reward": 0.6672892019581758
+    }
+  }
+}

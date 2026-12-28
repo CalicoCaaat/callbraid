@@ -5,7 +5,22 @@
 [![CI](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml/badge.svg)](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml)
 [简体中文](README.zh-CN.md) · [Download offline demo](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [Trace format](docs/trace.md) · [MIT](LICENSE)
 
-## New in 0.7 · Contextual scheduling with bounded exploration
+## New in 0.8 · Schedule a team within a token budget
+
+Set a total allowance for a stream of graphs. CallBraid reserves enough to run the baseline for every remaining graph and adjusts a price after each run. Use randomized history to estimate fixed policies with IPS, SNIPS and doubly robust evaluation. These estimates can initialize the scheduler.
+
+```sh
+python -m callbraid budget --rounds 8 --target 1000
+python -m benchmarks.budget_stats
+```
+
+Both commands work offline from the checkout. Open **out/budget/report.html** for the ledger or **out/budget-comparison.html** to compare 15 configurations with paired bootstrap intervals.
+
+Against v0.7, the full controller used **16.7% fewer simulated tokens** and took **12.3% longer**. All 120 simulated streams met the cap. The reserve depends on reliable per-profile bounds and complete usage accounting. In the small DeepSeek check, collecting fresh logs cost more than the target batch saved.
+
+[API and assumptions](docs/budget.md) · [Study and raw data](benchmarks/BUDGET.md) · [Download the interactive report](https://github.com/CalicoCaaat/callbraid/releases/download/v0.8.0/budget-comparison.html)
+
+## 0.7 · Contextual scheduling with bounded exploration
 
 Give a team a pre-run pressure estimate and an input token count. Each workload bucket learns separately. A probe budget limits tests of unfamiliar options. Compatible evidence from a named source can inform a new scope. The scheduler filters dominated profiles on four dimensions before applying discounted UCB.
 
