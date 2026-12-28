@@ -5,7 +5,21 @@
 [![CI](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml/badge.svg)](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml)
 [简体中文](README.zh-CN.md) · [Download offline demo](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [Trace format](docs/trace.md) · [MIT](LICENSE)
 
-## New in 0.5 · Decide when to trust history
+## New in 0.6 · Learn which scheduling profile fits your workload
+
+Give a team a set of approved execution profiles and choose how much to value wall time, task P95, usage cost and worker occupancy. A discounted upper confidence bound selects one profile per graph, then updates from the actual outcome. The underlying scheduler still enforces resource limits and watches for drift.
+
+```sh
+python -m callbraid learn --priority budget --rounds 8 --out out/learn
+python -m callbraid learn --priority budget --resume out/learn/state.json --out out/resumed
+python -m benchmarks.dashboard --online
+```
+
+These commands run offline from a Python 3.11+ checkout. Open **out/online-comparison.html** and pick a round to inspect the decision. The demo uses simulated usage. For one-off work or a known optimal route, use a fixed profile to avoid exploration.
+
+In the capacity-limited simulation, average wall time fell 27.5% versus the v0.5 default. On the healthy speed-first workload, exploration added 45.8%. Across six live DeepSeek rounds, learning used 68.5 tokens per run versus 116 by default and 59 with a fixed short prompt. [API and scoring](docs/learning.md) · [Experiment and raw data](benchmarks/ONLINE.md) · [Download the dashboard](https://github.com/CalicoCaaat/callbraid/releases/download/v0.6.0/online-comparison.html)
+
+## 0.5 · Decide when to trust history
 
 Use past runs to choose an initial service window, watch outstanding requests for slowdown and suspend predictions for the affected pool until it stabilizes. Run registered specialists on separate workers, with role restrictions and resource checks at both the coordinator and worker.
 

@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <title>CallBraid · Online scheduling</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f2f5f3;
+        color: #102f34;
+        font:
+          15px/1.55 system-ui,
+          "Microsoft YaHei",
+          sans-serif;
+      }
+      main {
+        max-width: 1070px;
+        margin: auto;
+        padding: 26px 32px 50px;
+      }
+      header,
+      .flex,
+      nav,
+      .legend {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      header,
+      .flex {
+        justify-content: space-between;
+      }
+      header {
+        margin-bottom: 28px;
+      }
+      header strong {
+        font-size: 22px;
+        letter-spacing: -1px;
+      }
+      small,
+      footer,
+      p {
+        color: #496269;
+      }
+      small {
+        font:
+          12px ui-monospace,
+          monospace;
+        letter-spacing: 1.2px;
+      }
+      button,
+      select {
+        border-radius: 9px;
+        border: 1px solid #c4d5d1;
+        background: white;
+        color: inherit;
+        cursor: pointer;
+        padding: 9px 13px;
+        font: inherit;
+        font-size: 14px;
+      }
+      button:hover,
+      select:hover {
+        border-color: #008372;
+      }
+      button:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #018579;
+        outline-offset: 2px;
+      }
+      nav button[aria-pressed="true"] {
+        background: #103e40;
+        color: white;
+        border-color: #103e40;
+      }
+      h1 {
+        font-size: clamp(28px, 4vw, 42px);
+        letter-spacing: -1px;
+        line-height: 1.18;
+        margin: 0 0 18px;
+      }
+      h2 {
+        font-size: 18px;
+        margin: 0;
+      }
+      p {
+        margin: 10px 0 18px;
+      }
+      section {
+        background: white;
+        border: 1px solid #d4e1dc;
+        border-radius: 17px;
+        padding: 20px 26px;
+        margin-top: 16px;
+      }
+      #change {
+        background: #def4eb;
+        color: #134d43;
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin: 15px 0 10px;
+        font-weight: 600;
+      }
+      #change.loss {
+        background: #fff0da;
+        color: #784214;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 158px 1fr 100px;
+        gap: 14px;
+        align-items: center;
+        padding: 8px 0;
+      }
+      .row b {
+        text-align: right;
+        font:
+          600 14px ui-monospace,
+          monospace;
+      }
+      .row:last-child {
+        color: #006c60;
+        font-weight: 700;
+      }
+      .rail {
+        height: 17px;
+        background: #f0f4f4;
+        border-radius: 4px;
+        overflow: hidden;
+      }
+      .fill {
+        height: 100%;
+        background: #aac6db;
+        border-radius: 4px;
+      }
+      .row:last-child .fill {
+        background: #068877;
+      }
+      #hint,
+      footer,
+      #detail,
+      .legend {
+        font-size: 13px;
+      }
+      #hint {
+        margin-bottom: 0;
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        display: inline-block;
+        border-radius: 3px;
+      }
+      .stream {
+        display: grid;
+        gap: 5px;
+        margin: 8px 0;
+        grid-template-columns: 55px repeat(var(--n), minmax(0, 1fr));
+        align-items: center;
+      }
+      .stream button {
+        padding: 7px 0;
+        border: none;
+        color: white;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 5px;
+      }
+      .stream button[aria-pressed="true"] {
+        outline: 2px solid #153838;
+        outline-offset: 2px;
+      }
+      .default {
+        background: #376792;
+      }
+      .paced {
+        background: #935817;
+      }
+      .economy,
+      .brief {
+        background: #007567;
+      }
+      #detail {
+        margin-top: 14px;
+        padding-top: 11px;
+        border-top: 1px solid #dfebe6;
+        color: #25484c;
+        font-variant-numeric: tabular-nums;
+      }
+      #map {
+        margin-top: 16px;
+      }
+      footer {
+        margin-top: 14px;
+      }
+      @media (max-width: 650px) {
+        main {
+          padding: 18px 12px;
+        }
+        section {
+          padding: 16px 12px;
+        }
+        .row {
+          grid-template-columns: 94px 1fr 76px;
+          gap: 6px;
+          font-size: 12px;
+        }
+        .row b {
+          font-size: 11px;
+        }
+        button,
+        select {
+          font-size: 12px;
+          padding: 8px;
+        }
+        .stream {
+          grid-template-columns: repeat(8, 1fr);
+          margin: 15px 0;
+        }
+        .stream small {
+          grid-column: 1/-1;
+        }
+        .legend {
+          font-size: 12px;
+        }
+        header small {
+          display: none;
+        }
+        nav {
+          gap: 6px;
+        }
+        h2 {
+          font-size: 16px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div><strong>CallBraid</strong>　<small>v0.6 / ONLINE SCHEDULING</small></div>
+        <button id="lang">中文</button>
+      </header>
+      <h1 id="title"></h1>
+      <nav id="tabs"></nav>
+      <p id="intro"></p>
+      <section>
+        <div class="flex">
+          <h2 id="heading"></h2>
+          <select id="metric" aria-label="Metric"></select>
+        </div>
+        <div id="change"></div>
+        <div id="bars"></div>
+        <p id="hint"></p>
+      </section>
+      <section>
+        <div class="flex">
+          <h2 id="choices"></h2>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div id="map"></div>
+        <div id="detail" aria-live="polite"></div>
+      </section>
+      <footer id="footer"></footer>
+    </main>
+    <script>
+      const rows = __RESULTS__;
+      let zh = false,
+        scene = "budget",
+        metric = "reward",
+        selected = 0;
+      const $ = (id) => document.getElementById(id),
+        t = (en, cn) => (zh ? cn : en);
+      function add(parent, tag, txt, cls = "") {
+        const n = document.createElement(tag);
+        n.textContent = txt;
+        n.className = cls;
+        parent.append(n);
+        return n;
+      }
+      function draw() {
+        document.documentElement.lang = t("en", "zh-CN");
+        $("lang").textContent = t("中文", "English");
+        const live = scene === "flash";
+        const scenes = {
+          speed: t("Speed", "速度优先"),
+          budget: t("Budget", "成本优先"),
+          limited: t("Limited capacity", "持续限容"),
+          shift: t("Capacity drop", "容量骤降"),
+          flash: t("Live DeepSeek", "DeepSeek 实测"),
+        };
+        const names = {
+          default: t("Default", "默认"),
+          paced: t("Paced", "限并发"),
+          economy: t("Economy", "低成本"),
+          brief: t("Brief", "短提示词"),
+          online: t("Online", "在线学习"),
+        };
+        const metrics = {
+          reward: t("Reward", "综合得分"),
+          elapsed_ms: t("Wall time", "端到端耗时"),
+          p95_ms: t("Task P95", "任务 P95"),
+          requests: t("Requests", "调用次数"),
+          tokens: "Tokens",
+          cost: t("Cost units", "成本单位"),
+          utilization: t("Worker occupancy", "工作位占用率"),
+        };
+        const format = (v, k = metric) =>
+          k === "utilization"
+            ? (100 * v).toFixed(1) + "%"
+            : k.endsWith("_ms")
+              ? v.toFixed(1) + " ms"
+              : v.toFixed(k === "reward" ? 3 : 1);
+        const data = rows.filter((r) => r.scenario === scene),
+          arms = live ? ["default", "brief"] : ["default", "paced", "economy"];
+        const samples = data.filter((r) => r.policy === "online");
+        const mean = (p) =>
+          data.filter((r) => r.policy === p).reduce((s, r) => s + r[metric], 0) / samples.length;
+        $("title").textContent = t("Which policy did the team learn?", "智能体团队学会了哪种调度策略？");
+        $("tabs").replaceChildren();
+        for (const [key, value] of Object.entries(scenes)) {
+          const b = add($("tabs"), "button", value);
+          b.setAttribute("aria-pressed", scene === key);
+          b.onclick = () => {
+            scene = key;
+            selected = 0;
+            draw();
+          };
+        }
+        $("intro").textContent = {
+          speed: t(
+            "Same 12 tasks and join as Budget. Wall time carries 70% of the reward.",
+            "与成本优先使用相同的 12 个任务和汇总步骤，端到端耗时权重为 70%。",
+          ),
+          budget: t(
+            "One local route and one shorter response can trim simulated usage. Cost weight is 75%.",
+            "低成本方案用本地计算和精简调用降低模拟用量，成本权重为 75%。",
+          ),
+          limited: t(
+            "Service capacity is two. Wall time and task P95 each carry 35%.",
+            "服务容量为 2，端到端耗时和任务 P95 各占 35%。",
+          ),
+          shift: t(
+            "Capacity drops from six to two after round eight. Every action is scored.",
+            "第 8 轮后容量从 6 降至 2，所有探索轮次都计入平均值。",
+          ),
+          flash: t(
+            "Four real model calls per run. Both prompt variants must return the same four integers.",
+            "每轮 4 次真实模型请求。两种提示词均须返回相同的四个整数。",
+          ),
+        }[scene];
+        $("metric").replaceChildren();
+        for (const [k, label] of Object.entries(metrics)) add($("metric"), "option", label).value = k;
+        $("metric").value = metric;
+        $("heading").textContent = t("Mean across all rounds", "全部轮次平均值");
+        const delta = (mean("online") / mean("default") - 1) * 100;
+        const up = ["reward", "utilization"].includes(metric);
+        $("change").className = (up ? delta < 0 : delta > 0) ? "loss" : "";
+        $("change").textContent =
+          t("Online vs v0.5 default", "在线学习相对 v0.5 默认方案") +
+          "　" +
+          format(mean("default")) +
+          " → " +
+          format(mean("online")) +
+          "　" +
+          (delta >= 0 ? "+" : "") +
+          delta.toFixed(1) +
+          "%";
+        const all = arms.concat("online"),
+          max = Math.max(...all.map(mean), 0.00001);
+        $("bars").replaceChildren();
+        for (const p of all) {
+          const row = add($("bars"), "div", "", "row");
+          add(row, "span", (p === "online" ? "0.6 " : "0.5 ") + names[p]);
+          const rail = add(row, "div", "", "rail");
+          add(rail, "div", "", "fill").style.width = (100 * mean(p)) / max + "%";
+          add(row, "b", format(mean(p)));
+        }
+        $("hint").textContent =
+          (up ? t("Higher is better", "越高越好") : t("Lower is better", "越低越好")) +
+          " · " +
+          samples.length +
+          t(" runs per policy, including exploration.", " 轮 / 策略，包含探索开销。");
+        $("choices").textContent = t("Profile selected each round", "每轮实际选择");
+        $("legend").replaceChildren();
+        for (const p of arms) {
+          const tag = add($("legend"), "span", "");
+          add(tag, "i", "", "dot " + p);
+          add(tag, "span", names[p]);
+        }
+        $("map").replaceChildren();
+        function select(i) {
+          selected = i;
+          const r = samples[i];
+          $("map")
+            .querySelectorAll("button")
+            .forEach((b, j) => b.setAttribute("aria-pressed", j === i));
+          const reason = {
+            cold: t("Cold start", "冷启动"),
+            explore: t("Explore", "探索"),
+            exploit: t("Best estimate", "当前最优估计"),
+          };
+          $("detail").textContent = [
+            "#" + r.stream + " / " + r.step,
+            names[r.profile],
+            reason[r.reason],
+            metrics.reward + " " + format(r.reward, "reward"),
+            format(r.elapsed_ms, "elapsed_ms"),
+            "P95 " + format(r.p95_ms, "p95_ms"),
+            r.tokens + " tokens",
+            r.requests + t(" requests", " 次调用"),
+            metrics.utilization + " " + format(r.utilization, "utilization"),
+          ].join("　·　");
+        }
+        let group;
+        samples.forEach((r, i) => {
+          if (r.step === 1) {
+            group = add($("map"), "div", "", "stream");
+            group.style.setProperty("--n", live ? 6 : 16);
+            add(group, "small", "S0" + r.stream);
+          }
+          const b = add(group, "button", r.step, r.profile);
+          b.title = names[r.profile] + " / " + format(r[metric]);
+          b.setAttribute("aria-label", "S" + r.stream + " · " + r.step + " · " + names[r.profile]);
+          b.onclick = () => select(i);
+        });
+        select(selected || 0);
+        $("footer").textContent = live
+          ? t(
+              "One sequence per policy. Token counts are measured. Six rounds cannot establish a stable speedup.",
+              "每种策略只有一组 6 轮，Token 为实际用量，样本不足以证明稳定提速。",
+            )
+          : t(
+              "Three independent 16-round sequences. Tokens and calls are simulated. Worker occupancy includes I/O waits.",
+              "三组独立实验，每组 16 轮。调用次数和 Token 为模拟值，工作位占用率包含等待 I/O 的时间。",
+            );
+      }
+      $("lang").onclick = () => {
+        zh = !zh;
+        draw();
+      };
+      $("metric").onchange = () => {
+        metric = $("metric").value;
+        draw();
+      };
+      draw();
+    </script>
+  </body>
+</html>

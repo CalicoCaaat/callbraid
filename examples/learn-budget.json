@@ -1,0 +1,322 @@
+{
+  "version": 1,
+  "title": "Online team",
+  "workers": 6,
+  "limits": {
+    "work": 6,
+    "cpu": 1
+  },
+  "tools": [
+    {
+      "name": "0",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.1567,
+          "error": null,
+          "end": 48.8957,
+          "units": 6
+        }
+      ],
+      "agent": "local",
+      "status": "ok"
+    },
+    {
+      "name": "1",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 49.2782,
+          "error": null,
+          "end": 100.2887,
+          "units": 6
+        }
+      ],
+      "agent": "compact",
+      "status": "ok"
+    },
+    {
+      "name": "2",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.1803,
+          "error": null,
+          "end": 48.8547,
+          "units": 6
+        }
+      ],
+      "agent": "local",
+      "status": "ok"
+    },
+    {
+      "name": "3",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 49.2991,
+          "error": null,
+          "end": 100.3519,
+          "units": 6
+        }
+      ],
+      "agent": "compact",
+      "status": "ok"
+    },
+    {
+      "name": "4",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.189,
+          "error": null,
+          "end": 48.8277,
+          "units": 6
+        }
+      ],
+      "agent": "local",
+      "status": "ok"
+    },
+    {
+      "name": "5",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 49.308,
+          "error": null,
+          "end": 100.3222,
+          "units": 6
+        }
+      ],
+      "agent": "compact",
+      "status": "ok"
+    },
+    {
+      "name": "6",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.1969,
+          "error": null,
+          "end": 48.7239,
+          "units": 6
+        }
+      ],
+      "agent": "local",
+      "status": "ok"
+    },
+    {
+      "name": "7",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 49.3163,
+          "error": null,
+          "end": 100.2399,
+          "units": 6
+        }
+      ],
+      "agent": "compact",
+      "status": "ok"
+    },
+    {
+      "name": "8",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.2044,
+          "error": null,
+          "end": 48.8725,
+          "units": 6
+        }
+      ],
+      "agent": "local",
+      "status": "ok"
+    },
+    {
+      "name": "9",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 49.3236,
+          "error": null,
+          "end": 100.3376,
+          "units": 6
+        }
+      ],
+      "agent": "compact",
+      "status": "ok"
+    },
+    {
+      "name": "10",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.2259,
+          "error": null,
+          "end": 48.7823,
+          "units": 6
+        }
+      ],
+      "agent": "local",
+      "status": "ok"
+    },
+    {
+      "name": "11",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 49.3308,
+          "error": null,
+          "end": 100.3075,
+          "units": 6
+        }
+      ],
+      "agent": "compact",
+      "status": "ok"
+    },
+    {
+      "name": "join",
+      "pool": "cpu",
+      "needs": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "attempts": [
+        {
+          "start": 100.6584,
+          "error": null,
+          "end": 100.6886,
+          "units": 1
+        }
+      ],
+      "agent": "merge",
+      "status": "ok"
+    }
+  ],
+  "team": {
+    "scope": "budget",
+    "sources": 3,
+    "estimates_ms": {
+      "local": 53.4377,
+      "compact": 41.612,
+      "merge": 0.02020000000000266
+    },
+    "windows": {
+      "cpu": {
+        "target_ms": null,
+        "events": [
+          {
+            "at": 0,
+            "limit": 1,
+            "reason": "start"
+          }
+        ]
+      },
+      "work": {
+        "target_ms": 55,
+        "events": [
+          {
+            "at": 0,
+            "limit": 6,
+            "reason": "start"
+          }
+        ]
+      }
+    },
+    "usage": {
+      "7": {
+        "requests": 1,
+        "tokens": 40
+      },
+      "1": {
+        "requests": 1,
+        "tokens": 40
+      },
+      "11": {
+        "requests": 1,
+        "tokens": 40
+      },
+      "5": {
+        "requests": 1,
+        "tokens": 40
+      },
+      "9": {
+        "requests": 1,
+        "tokens": 40
+      },
+      "3": {
+        "requests": 1,
+        "tokens": 40
+      }
+    },
+    "recorded_at": 1798431807.2298126,
+    "confidence": {
+      "cpu": {
+        "score": 0.749911,
+        "events": [
+          {
+            "at": 0,
+            "mode": "trusted"
+          }
+        ]
+      },
+      "work": {
+        "score": 0.833324,
+        "events": [
+          {
+            "at": 0,
+            "mode": "trusted"
+          }
+        ]
+      }
+    },
+    "learning": {
+      "profile": "economy",
+      "reason": "exploit",
+      "round": 16,
+      "workers": 6,
+      "objective": {
+        "wall": 0.1,
+        "tail": 0.1,
+        "cost": 0.75,
+        "utilization": 0.05,
+        "wall_ms": 100,
+        "p95_ms": 40,
+        "cost_target": 1000,
+        "per_token": 1,
+        "per_request": 20
+      },
+      "wall_ms": 102.3474000103306,
+      "p95_ms": 51.0528,
+      "utilization": 0.9735235090480355,
+      "tokens": 240,
+      "requests": 6,
+      "cost": 360,
+      "status": "ok",
+      "reward": 0.6934972762179936
+    }
+  }
+}

@@ -116,5 +116,25 @@ with sync_playwright() as pw:
     page.screenshot(path="out/dynamic-zh.png", full_page=True)
     page.locator("#tabs button").last.click()
     assert "17.8%" in page.locator("#headline").inner_text()
+    page.goto(Path("out/learn-live.html").resolve().as_uri())
+    assert "brief" in page.locator("#learning").inner_text()
+    page.locator("#forecast").click()
+    assert not page.locator("#learning").is_visible()
+    page.goto(Path("out/online-comparison.html").resolve().as_uri())
+    assert page.locator("#map button").count() == 48
+    page.locator("#lang").click()
+    page.locator("#map button").nth(3).click()
+    assert "240 tokens" in page.locator("#detail").inner_text()
+    assert "55.2%" in page.locator("#change").inner_text()
+    page.screenshot(path="out/online-zh.png", full_page=True)
+    page.locator("#tabs button").last.click()
+    assert page.locator("#map button").count() == 6
+    page.locator("#metric").select_option("tokens")
+    assert "-40.9%" in page.locator("#change").inner_text()
+    page.locator("#map button").last.click()
+    assert "59 tokens" in page.locator("#detail").inner_text()
+    for width in (768, 390, 320):
+        page.set_viewport_size({"width": width, "height": 820})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     browser.close()

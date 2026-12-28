@@ -10,6 +10,7 @@ from .chat import ChatClient, ChatError
 from .cluster_demo import cluster_run
 from .crew_demo import inventory_run
 from .demo import demo
+from .learning_demo import PRIORITIES, learn_demo
 from .live import inventory
 from .report import analyze, render
 from .team import Predictive
@@ -49,6 +50,13 @@ def main(argv=None):
     cluster = commands.add_parser("cluster", help="run two loopback worker processes offline")
     cluster.add_argument("--history", type=Path, action="append", default=[])
     cluster.add_argument("--out", type=Path, default=Path("out/cluster"))
+    learn = commands.add_parser(
+        "learn", help="learn a scheduling profile offline with simulated usage"
+    )
+    learn.add_argument("--priority", choices=PRIORITIES, default="budget")
+    learn.add_argument("--rounds", type=int, default=8)
+    learn.add_argument("--resume", type=Path)
+    learn.add_argument("--out", type=Path, default=Path("out/learn"))
     for cmd in (live, example):
         cmd.add_argument(
             "--adaptive", action="store_true", help="adapt tool concurrency up to --workers"
@@ -62,7 +70,28 @@ def main(argv=None):
     stats.add_argument("trace", type=Path)
     args = cli.parse_args(argv)
     try:
-        if args.command in ("team", "cluster"):
+        if args.command == "learn":
+            if not 1 <= args.rounds <= 1000:
+                cli.error("choose 1 to 1000 rounds")
+            if args.resume and args.resume.resolve() in {
+                (args.out / p).resolve()
+                for p in ("report.html", "trace.json", "rounds.json", "state.json")
+            }:
+                cli.error("use a separate output directory for resumed runs")
+            state = json.loads(args.resume.read_text(encoding="utf-8")) if args.resume else None
+            traces, state = asyncio.run(learn_demo(args.priority, args.rounds, state))
+            trace = traces[-1]
+            args.out.mkdir(parents=True, exist_ok=True)
+            for name, value in (
+                ("state", state),
+                ("rounds", [t["team"]["learning"] for t in traces]),
+                ("trace", trace),
+            ):
+                (args.out / (name + ".json")).write_text(
+                    json.dumps(value, indent=2, allow_nan=False), encoding="utf-8"
+                )
+            output = args.out / "report.html"
+        elif args.command in ("team", "cluster"):
             if args.command == "cluster":
                 args.key_file = None
                 args.live = False

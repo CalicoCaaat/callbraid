@@ -575,6 +575,11 @@
           <h2 data-t="Team resource windows|团队资源调度"></h2>
           <span class="sub" id="history"></span>
         </div>
+        <div
+          id="learning"
+          hidden
+          style="margin-top: 12px; line-height: 1.7; overflow-wrap: anywhere"
+        ></div>
         <div id="pools"></div>
       </section>
       <section class="panel" id="feedback" hidden>
@@ -618,7 +623,7 @@
         <span
           data-t="Replay holds tool durations, retry outcomes and pool limits fixed. Real latency may vary.|模拟固定每次耗时、重试结果和资源池限制，实际延时可能不同。"
         ></span
-        ><span>CallBraid / v0.5</span>
+        ><span>CallBraid / v0.6</span>
       </footer>
     </main>
     <script id="trace" type="application/json">
@@ -699,6 +704,34 @@
         const info = data.team;
         $("team").hidden = !info || sim;
         if ($("team").hidden) return;
+        const item = info.learning;
+        $("learning").hidden = !item;
+        if (item) {
+          const reason = {
+            cold: t("Cold start", "冷启动"),
+            explore: t("Explore", "探索"),
+            exploit: t("Best estimate", "按当前估计选择"),
+          };
+          const header =
+            t("Round ", "第 ") +
+            item.round +
+            t(" · ", " 轮 · ") +
+            item.profile +
+            " · " +
+            reason[item.reason] +
+            " · " +
+            t("Reward ", "得分 ") +
+            item.reward.toFixed(3) +
+            " · " +
+            item.status;
+          const line = [
+            t("End to end ", "端到端 ") + fmt(item.wall_ms),
+            "P95 " + fmt(item.p95_ms),
+            t("Cost units ", "成本单位 ") + (item.cost ?? "—"),
+            t("Worker occupancy ", "工作位占用率 ") + (item.utilization * 100).toFixed(1) + "%",
+          ].join("  /  ");
+          $("learning").replaceChildren(make("strong", "", header), make("div", "sub", line));
+        }
         const uses = Object.values(info.usage);
         const tokens = uses.some((x) => x.tokens == null) ? "—" : uses.reduce((v, x) => v + x.tokens, 0);
         $("history").textContent =

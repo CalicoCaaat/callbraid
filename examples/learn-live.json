@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "title": "Online team",
+  "workers": 3,
+  "limits": {
+    "flash": 3
+  },
+  "tools": [
+    {
+      "name": "North",
+      "pool": "flash",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.1511,
+          "error": null,
+          "end": 633.358,
+          "units": 3
+        }
+      ],
+      "agent": "brief-North",
+      "status": "ok"
+    },
+    {
+      "name": "South",
+      "pool": "flash",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.3134,
+          "error": null,
+          "end": 503.7152,
+          "units": 3
+        }
+      ],
+      "agent": "brief-South",
+      "status": "ok"
+    },
+    {
+      "name": "Holds",
+      "pool": "flash",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.2738,
+          "error": null,
+          "end": 533.302,
+          "units": 3
+        }
+      ],
+      "agent": "brief-Holds",
+      "status": "ok"
+    },
+    {
+      "name": "Planner",
+      "pool": "flash",
+      "needs": [
+        "North",
+        "South",
+        "Holds"
+      ],
+      "attempts": [
+        {
+          "start": 633.5014,
+          "error": null,
+          "end": 1116.9077,
+          "units": 1
+        }
+      ],
+      "agent": "brief-Planner",
+      "status": "ok"
+    }
+  ],
+  "team": {
+    "scope": "flash",
+    "sources": 3,
+    "estimates_ms": {
+      "brief-North": 557.8375,
+      "brief-South": 520.2622,
+      "brief-Holds": 533.9757999999999,
+      "brief-Planner": 545.2658000000001
+    },
+    "windows": {
+      "flash": {
+        "target_ms": null,
+        "events": [
+          {
+            "at": 0,
+            "limit": 3,
+            "reason": "start"
+          }
+        ]
+      }
+    },
+    "usage": {
+      "South": {
+        "requests": 1,
+        "tokens": 14
+      },
+      "Holds": {
+        "requests": 1,
+        "tokens": 14
+      },
+      "North": {
+        "requests": 1,
+        "tokens": 14
+      },
+      "Planner": {
+        "requests": 1,
+        "tokens": 17
+      }
+    },
+    "recorded_at": 1798431928.747623,
+    "confidence": {
+      "flash": {
+        "score": 1.0,
+        "events": [
+          {
+            "at": 0,
+            "mode": "trusted"
+          }
+        ]
+      }
+    },
+    "learning": {
+      "profile": "brief",
+      "reason": "exploit",
+      "round": 6,
+      "workers": 3,
+      "objective": {
+        "wall": 0.2,
+        "tail": 0.1,
+        "cost": 0.65,
+        "utilization": 0.05,
+        "wall_ms": 1000,
+        "p95_ms": 600,
+        "cost_target": 100,
+        "per_token": 1,
+        "per_request": 0
+      },
+      "wall_ms": 1117.8714999987278,
+      "p95_ms": 633.2068999999999,
+      "utilization": 0.6420067661332125,
+      "tokens": 59,
+      "requests": 4,
+      "cost": 59,
+      "status": "ok",
+      "reward": 0.5839934417629586
+    }
+  }
+}

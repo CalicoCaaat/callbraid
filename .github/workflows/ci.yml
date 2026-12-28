@@ -41,6 +41,10 @@ jobs:
       - run: callbraid report examples/dynamic-recovery.json -o out/dynamic-recovery.html
       - run: callbraid report examples/cluster-live.json -o out/cluster-live.html
       - run: python -m benchmarks.dashboard --dynamic
+      - run: callbraid learn --rounds 4 --out out/learn
+      - run: callbraid learn --rounds 1 --resume out/learn/state.json --out out/resumed
+      - run: callbraid report examples/learn-live.json -o out/learn-live.html
+      - run: python -m benchmarks.dashboard --online
   style:
     runs-on: ubuntu-latest
     timeout-minutes: 5

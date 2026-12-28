@@ -11,7 +11,7 @@ VALUES = {"North": (7, 12), "South": (8, 3), "Holds": (4, 2)}
 EXPECTED = {"North": 19, "South": 11, "Holds": 6, "Planner": 24}
 
 
-def inventory_team(client=None):
+def inventory_team(client=None, *, compact=False):
     """Return a fresh isolated role handler for each branch of a synthetic order."""
 
     def bind(role):
@@ -33,6 +33,8 @@ def inventory_team(client=None):
                 f"You are the {role} inventory specialist. Compute {expression}. "
                 "Reply only with the integer, without punctuation."
             )
+            if compact:
+                prompt = f"{expression} = ? Integer only."
             session = await agent(prompt, model=client, tools=[], handlers={}, max_requests=1)
             if not session.ok or (session.answer or "").strip() != str(answer):
                 raise ChatError("incorrect inventory result")

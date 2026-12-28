@@ -40,7 +40,10 @@ class Run:
 
     @property
     def ok(self) -> bool:
-        return all(row["status"] == "ok" for row in self.trace["tools"])
+        learning = self.trace.get("team", {}).get("learning", {})
+        return learning.get("status") != "invalid" and all(
+            row["status"] == "ok" for row in self.trace["tools"]
+        )
 
 
 def _number(value, label, *, integer=False, minimum=0):

@@ -239,6 +239,51 @@ def _trust(team, windows, wall):
     return result
 
 
+def _learning(item, workers):
+    from .optimize import Objective
+
+    _label(item["profile"])
+    for k, options in (
+        ("reason", ("cold", "explore", "exploit")),
+        ("status", ("ok", "invalid", "failed", "unmetered")),
+    ):
+        if item[k] not in options:
+            raise ValueError("invalid learner label")
+    _number(item["round"], "round", integer=True, minimum=1)
+    _number(item["workers"], "worker budget", integer=True, minimum=workers)
+    for key in ("wall_ms", "p95_ms", "utilization"):
+        _number(item[key], key)
+    for key in ("cost", "tokens", "requests"):
+        if item[key] is not None:
+            _number(item[key], key, integer=key != "cost")
+    _number(item["reward"], "reward", minimum=-1)
+    objective = Objective(**item["objective"])
+    if (
+        item["utilization"] > 1
+        or (objective.cost and item["cost"] is None and item["status"] == "ok")
+        or abs(objective.score(item) - item["reward"]) > 1e-8
+    ):
+        raise ValueError("invalid learning metrics")
+    return {
+        k: item[k]
+        for k in (
+            "profile",
+            "round",
+            "reason",
+            "status",
+            "workers",
+            "objective",
+            "wall_ms",
+            "p95_ms",
+            "utilization",
+            "cost",
+            "tokens",
+            "requests",
+            "reward",
+        )
+    }
+
+
 def _team_stats(trace, wall):
     if "team" not in trace:
         return None
@@ -286,6 +331,11 @@ def _team_stats(trace, wall):
         usage=usage,
         estimates_ms=estimates,
         agents=sorted(roles),
+        **(
+            {"learning": _learning(team["learning"], trace["workers"])}
+            if "learning" in team
+            else {}
+        ),
         **({"nodes": _placements(trace)} if "nodes" in team else {}),
         **({"confidence": _trust(team, windows, wall)} if "confidence" in team else {}),
     )

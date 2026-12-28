@@ -6,11 +6,15 @@ from .batch import Batch, dispatch
 from .chat import ChatClient, ChatError
 from .core import Run, Tool, run
 from .nodes import Node, OutcomeUnknown, RemoteError, Unavailable, serve
+from .optimize import Objective, OnlineScheduler, Profile
 from .report import analyze, render
 from .team import Predictive, Specialist, Task, run_team
 from .trust import Confidence
 
 __all__ = [
+    "Objective",
+    "OnlineScheduler",
+    "Profile",
     "Node",
     "serve",
     "Confidence",

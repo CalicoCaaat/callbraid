@@ -1,0 +1,108 @@
+"""Synthetic, offline repeated DAG with a faster or cheaper implementation."""
+
+import asyncio
+import random
+
+from .optimize import Objective, OnlineScheduler, Profile
+from .team import Predictive
+from .trust import Confidence
+
+PRIORITIES = {
+    "speed": (0.70, 0.20, 0.05, 0.05),
+    "budget": (0.10, 0.10, 0.75, 0.05),
+    "balanced": (0.35, 0.35, 0.20, 0.10),
+}
+ROUTES = {"left": "local", "right": "compact"}
+METERED = ("left", "right", "compact")
+
+
+def learner(priority):
+    objective = Objective(
+        *PRIORITIES[priority], wall_ms=100, p95_ms=40, cost_target=1000, per_request=20
+    )
+    return OnlineScheduler(
+        [
+            Profile("default"),
+            Profile("paced", limits={"work": 2}),
+            Profile("economy", routes=ROUTES),
+        ],
+        objective=objective,
+        metered=METERED,
+        discount=0.85,
+        exploration=0.075,
+    )
+
+
+def synthetic(lib, seed, capacity):
+    """All branches return the same deterministic answers. Only time and metering differ."""
+    rng = random.Random(seed)
+    delays = {str(i): rng.randint(13, 19) for i in range(12)}
+    jobs = [lib.Task(str(i), "left" if i % 2 == 0 else "right") for i in range(12)]
+    jobs.append(lib.Task("join", "merge", tuple(j.name for j in jobs)))
+    active = 0
+
+    def bind(role):
+        async def work(name, parents):
+            nonlocal active
+            if role == "merge":
+                return sum(int(v) for v in parents.values())
+            active += 1
+            try:
+                extra = {"local": 29, "compact": 25}.get(role, 0)
+                await asyncio.sleep(
+                    (delays[name] + extra + 45 * max(0, active - capacity)) / 1000
+                )
+                answer = str(int(name) + 1)
+                if role == "local":
+                    return answer
+                tokens = 40 if role == "compact" else 160
+                return lib.Session(
+                    answer,
+                    {"turns": [{"prompt_tokens": tokens - 1, "completion_tokens": 1}]},
+                    "stop",
+                )
+            finally:
+                active -= 1
+
+        return lib.Specialist(role, work, "cpu" if role == "merge" else "work")
+
+    return (
+        jobs,
+        [bind(r) for r in ("left", "right", "local", "compact", "merge")],
+        {"work": 6, "cpu": 1},
+    )
+
+
+def verified(values):
+    return values.get("join") == 78 and all(values.get(str(i)) == str(i + 1) for i in range(12))
+
+
+async def learn_demo(priority, rounds, state=None):
+    import callbraid as cb
+
+    optimizer = learner(priority)
+    if state is not None:
+        optimizer.restore(state)
+    prior = []
+    for i in range(rounds):
+        tasks, roles, caps = synthetic(cb, 6000 + i, 6)
+        result = await optimizer.run(
+            tasks,
+            roles,
+            capacities=caps,
+            scope="demo",
+            workers=6,
+            policy=Predictive(
+                history=prior[-3:], start=6, targets_ms={"work": 55}, confidence=Confidence()
+            ),
+            verify=verified,
+            title="Online scheduling / " + priority,
+        )
+        if not result.ok:
+            raise RuntimeError("invalid demo result")
+        prior.append(result.trace)
+        item = result.trace["team"]["learning"]
+        print(
+            f"{item['round']:3}  {item['profile']:10} {item['reason']:8} {item['wall_ms']:6.1f} ms  {item['tokens']:4} simulated tokens  reward {item['reward']:.3f}"
+        )
+    return prior, optimizer.snapshot()

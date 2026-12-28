@@ -4,6 +4,24 @@
 
 [English](README.md) · [下载交互式演示](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [追踪格式与算法](docs/trace.md) · [MIT 许可证](LICENSE)
 
+## v0.6 多目标优化与在线学习
+
+用端到端耗时、任务 P95、调用成本和工作位占用率四项权重表达偏好。调度器每轮从允许的方案中选择一个，执行完成后更新估计。旧经验逐轮衰减，原有并发控制、节点配额和过载保护继续生效。
+
+```sh
+python -m callbraid learn --priority budget --rounds 8 --out out/learn
+python -m callbraid learn --priority budget --resume out/learn/state.json --out out/resumed
+python -m benchmarks.dashboard --online
+```
+
+在源码目录使用 Python 3.11 或更高版本，以上命令全部离线，示例用量为模拟值。可将优先级改为 `speed` 或 `balanced`。打开 `out/online-comparison.html` 后点击任意轮次，可查看实际选择、得分、用量和耗时。
+
+![成本优先场景的在线学习轨迹](docs/online-zh.png)
+
+持续限容时，新版比 v0.5 默认方案平均快 27.5%。速度优先且默认方案已经最快时，探索开销使平均耗时增加 45.8%。真实 DeepSeek 实测中，默认方案每轮使用 116 Tokens，在线学习平均使用 68.5，直接固定短提示词则只用 59。已知最佳方案或仅运行一次时，建议直接使用固定配置。
+
+[下载交互式看板](https://github.com/CalicoCaaat/callbraid/releases/download/v0.6.0/online-comparison.html) · [算法与 API](docs/learning.md) · [完整实验和原始数据](benchmarks/ONLINE.md)
+
 ## v0.5 历史可信度与跨节点调度
 
 从源码目录运行以下命令，需要 Python 3.11 或更高版本。全程离线，无需模型密钥。

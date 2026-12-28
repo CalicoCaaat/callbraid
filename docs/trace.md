@@ -39,6 +39,12 @@ Since 0.3, an optional `adaptive` object records `target_ms` (positive number or
 
 The report projects known fields into an offline page. Labels, pool names, exception types and topology remain visible. Inspect them before sharing. Do not distribute an unreviewed trace or arbitrary HTML.
 
+## Online learning fields in 0.6
+
+An optimized run adds `team.learning` with the profile name, round number, original worker budget, objective settings, reward and decision reason (`cold`, `explore` or `exploit`). The selected worker ceiling and pool limits stay in the ordinary execution fields. The status can be `ok`, `failed`, `invalid` or `unmetered`. The latter three receive −1. A rejected output makes the run invalid even if its individual task calls succeeded.
+
+The record contains `wall_ms`, `p95_ms`, `utilization`, `requests`, `tokens` and `cost`. Unknown usage can be null. Wall time includes profile selection and scheduler preparation through graph return. It excludes the output predicate and learning update. The [benchmark](../benchmarks/ONLINE.md) also records a wider elapsed time. Reports validate the objective and score and hide the decision in what-if mode. State for resuming the learner lives in a separate snapshot. See [learning](learning.md).
+
 ## Worker and confidence fields in 0.5
 
 New team traces include `team.recorded_at`, a Unix timestamp in seconds at export. Execution offsets remain monotonic milliseconds. Traces recorded before 0.5 have unknown age unless the caller supplies ages. Guarded runs add `team.confidence[pool]` with an initial score in [0, 1] and timestamped modes. A pool starts trusted or cautious and may alternate between fallback and recovered. The window reason `drift` records a reduction capped by the configured start. [Control rules and examples](cluster.md)
