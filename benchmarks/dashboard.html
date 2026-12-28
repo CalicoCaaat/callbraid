@@ -212,10 +212,14 @@
     </script>
     <script>
       const rows = JSON.parse(document.getElementById("input").textContent);
-      const team = rows.some((r) => r.policy === "v03");
-      if (team) document.querySelector("header small").textContent = "v0.4 / TEAM BENCHMARKS";
+      const dynamic = rows.some((r) => r.policy === "v05");
+      const team = dynamic || rows.some((r) => r.policy === "v03");
+      if (team)
+        document.querySelector("header small").textContent = dynamic
+          ? "v0.5 / DYNAMIC SCHEDULING"
+          : "v0.4 / TEAM BENCHMARKS";
       let lang = 0,
-        scene = team ? "mixed" : "shift",
+        scene = dynamic ? "aged" : team ? "mixed" : "shift",
         metric = "elapsed_ms";
       const t = (a, b) => (lang ? b : a);
       const $ = (id) => document.getElementById(id);
@@ -233,20 +237,29 @@
       }
       function draw() {
         const live = scene === "deepseek";
-        const scenes = team
+        const scenes = dynamic
           ? {
-              mixed: t("Mixed services", "混合服务"),
-              pipeline: t("Deep pipeline", "长依赖链"),
-              weighted: t("Shared memory", "共享内存配额"),
-              drift: t("Stale history", "历史失效"),
+              stable: t("Stable", "稳定负载"),
+              aged: t("Old history", "历史过期"),
+              surprise: t("Sudden drop", "容量骤降"),
+              rebound: t("Recovery", "容量恢复"),
+              skew: t("Two workers", "双节点负载倾斜"),
               flash: t("DeepSeek live", "DeepSeek 实测"),
             }
-          : {
-              open: t("Open", "容量充足"),
-              limited: t("Limited", "稳定限容"),
-              shift: t("Capacity shift", "容量变化"),
-              deepseek: t("DeepSeek live", "DeepSeek 实测"),
-            };
+          : team
+            ? {
+                mixed: t("Mixed services", "混合服务"),
+                pipeline: t("Deep pipeline", "长依赖链"),
+                weighted: t("Shared memory", "共享内存配额"),
+                drift: t("Stale history", "历史失效"),
+                flash: t("DeepSeek live", "DeepSeek 实测"),
+              }
+            : {
+                open: t("Open", "容量充足"),
+                limited: t("Limited", "稳定限容"),
+                shift: t("Capacity shift", "容量变化"),
+                deepseek: t("DeepSeek live", "DeepSeek 实测"),
+              };
         const measures = team
           ? { elapsed_ms: t("End-to-end time", "端到端耗时"), p95_ms: t("Task P95", "任务 P95") }
           : {
@@ -261,12 +274,16 @@
             };
         const scenario = rows.filter((r) => r.scenario === scene && r.policy !== "train");
         const policies = team
-          ? ["v03", "fixed", "cold", "warm"].filter((k) => scenario.some((r) => r.policy === k))
+          ? ["v03", "fixed", "cold", "warm", "v04", "v05"].filter((k) =>
+              scenario.some((r) => r.policy === k),
+            )
           : [...new Set(scenario.map((r) => r.policy))].sort((a, b) => (+a || 99) - (+b || 99));
         const name = (p) =>
           team
             ? {
                 v03: t("0.3 Global", "0.3 全局"),
+                v04: t("0.4 Predictive", "0.4 历史预测"),
+                v05: t("0.5 Guarded", "0.5 可信度感知"),
                 fixed: t("0.4 Fixed", "0.4 固定"),
                 cold: t("0.4 Cold", "0.4 冷启动"),
                 warm: t("0.4 Warm", "0.4 预测"),
@@ -284,7 +301,9 @@
         $("lang").textContent = t("中文", "English");
         document.documentElement.lang = t("en", "zh-CN");
         $("title").textContent = t("Where does adaptive concurrency help?", "自适应并发在哪些场景更快？");
-        if (team)
+        if (dynamic)
+          $("title").textContent = t("When should a team trust its history?", "何时该相信历史轨迹？");
+        else if (team)
           $("title").textContent = t(
             "When does history improve scheduling?",
             "历史轨迹能让团队协作更快吗？",
@@ -316,7 +335,41 @@
               " · 自适应初始值 2，上限 8，延迟目标 50 ms。",
             );
         const best = policies.filter((p) => p !== "adaptive").sort((a, b) => med(a) - med(b))[0];
-        if (team) {
+        if (dynamic) {
+          $("intro").textContent = {
+            aged: t(
+              "History is 4–5 hours old. Capacity fell from six to two.",
+              "历史轨迹已过去 4 至 5 小时，可用容量从 6 降至 2。",
+            ),
+            stable: t("Fresh history, six steady service slots.", "近期轨迹，服务容量稳定在 6。"),
+            surprise: t(
+              "Fresh history, but capacity fell from six to two.",
+              "轨迹仍很新，服务容量突然从 6 降至 2。",
+            ),
+            rebound: t(
+              "Capacity falls to two for calls 13–26, then returns to six.",
+              "第 13 至 26 次调用期间容量从 6 降至 2，随后恢复至 6。",
+            ),
+            skew: t(
+              "Two local TCP workers. Static round-robin vs load-aware placement.",
+              "两个本地 TCP 工作进程。对比静态轮询和动态负载分配。",
+            ),
+            flash: t(
+              "Four live calls per run on two local workers, with identical role placement.",
+              "两个本地工作进程，每轮 4 次真实模型调用，两版角色分配相同。",
+            ),
+          }[scene];
+          const pct = (1 - med("v05") / med("v04")) * 100;
+          $("headline").textContent =
+            "v0.4 → v0.5   ·   " +
+            fmt(med("v04")) +
+            " → " +
+            fmt(med("v05")) +
+            "   ·   " +
+            (pct >= 0 ? t("down ", "降低 ") : t("up ", "增加 ")) +
+            Math.abs(pct).toFixed(1) +
+            "%";
+        } else if (team) {
           $("intro").textContent = {
             mixed: t(
               "Two services share eight workers. Fetch slows above three concurrent calls.",
@@ -362,7 +415,11 @@
         $("values").replaceChildren();
         const scale = Math.max(1, ...scenario.map((r) => r[metric])) * 1.03;
         for (const p of policies) {
-          const row = add($("bars"), "div", "row" + (p === "adaptive" || p === "warm" ? " hot" : ""));
+          const row = add(
+            $("bars"),
+            "div",
+            "row" + (p === "adaptive" || p === "warm" || p === "v05" ? " hot" : ""),
+          );
           add(row, "span", "", name(p));
           const rail = add(row, "div", "rail");
           add(rail, "div", "fill").style.width = (100 * med(p)) / scale + "%";
@@ -379,7 +436,7 @@
             "Bar = median · Dots = individual runs · Lower is better · ",
             "柱长为中位数，圆点为每次实测值。越低越好。每组 ",
           ) +
-          samples(team ? "warm" : "adaptive").length +
+          samples(dynamic ? "v05" : team ? "warm" : "adaptive").length +
           t(" trials per policy.", " 次。");
         $("raw").textContent = t("Show each trial in run order", "查看每次实验的数值");
         $("footer").textContent =

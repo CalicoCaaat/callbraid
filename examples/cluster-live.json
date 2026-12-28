@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "title": "Agent team",
+  "workers": 3,
+  "limits": {
+    "flash": 3
+  },
+  "tools": [
+    {
+      "name": "North",
+      "pool": "flash",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.9505,
+          "error": null,
+          "end": 644.2363,
+          "units": 3,
+          "node": "west"
+        }
+      ],
+      "agent": "North",
+      "status": "ok"
+    },
+    {
+      "name": "South",
+      "pool": "flash",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.1422,
+          "error": null,
+          "end": 548.5481,
+          "units": 3,
+          "node": "east"
+        }
+      ],
+      "agent": "South",
+      "status": "ok"
+    },
+    {
+      "name": "Holds",
+      "pool": "flash",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 1.4372,
+          "error": null,
+          "end": 492.708,
+          "units": 3,
+          "node": "west"
+        }
+      ],
+      "agent": "Holds",
+      "status": "ok"
+    },
+    {
+      "name": "Planner",
+      "pool": "flash",
+      "needs": [
+        "North",
+        "South",
+        "Holds"
+      ],
+      "attempts": [
+        {
+          "start": 644.505,
+          "error": null,
+          "end": 1082.941,
+          "units": 1,
+          "node": "east"
+        }
+      ],
+      "agent": "Planner",
+      "status": "ok"
+    }
+  ],
+  "team": {
+    "scope": "flash",
+    "sources": 2,
+    "estimates_ms": {
+      "North": 383.435,
+      "South": 441.2168,
+      "Holds": 374.5813,
+      "Planner": 456.91260000000005
+    },
+    "windows": {
+      "flash": {
+        "target_ms": null,
+        "events": [
+          {
+            "at": 0,
+            "limit": 3,
+            "reason": "start"
+          }
+        ]
+      }
+    },
+    "usage": {
+      "Holds": {
+        "requests": 1,
+        "tokens": 29
+      },
+      "South": {
+        "requests": 1,
+        "tokens": 28
+      },
+      "North": {
+        "requests": 1,
+        "tokens": 28
+      },
+      "Planner": {
+        "requests": 1,
+        "tokens": 31
+      }
+    },
+    "recorded_at": 1798430996.604866,
+    "confidence": {
+      "flash": {
+        "score": 0.991377,
+        "events": [
+          {
+            "at": 0,
+            "mode": "trusted"
+          }
+        ]
+      }
+    },
+    "nodes": {
+      "west": {
+        "slots": 2,
+        "capacities": {
+          "flash": 2
+        },
+        "roles": [
+          "North",
+          "Holds"
+        ]
+      },
+      "east": {
+        "slots": 1,
+        "capacities": {
+          "flash": 1
+        },
+        "roles": [
+          "South",
+          "Planner"
+        ]
+      }
+    }
+  }
+}

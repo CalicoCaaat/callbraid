@@ -618,7 +618,7 @@
         <span
           data-t="Replay holds tool durations, retry outcomes and pool limits fixed. Real latency may vary.|模拟固定每次耗时、重试结果和资源池限制，实际延时可能不同。"
         ></span
-        ><span>CallBraid / v0.4</span>
+        ><span>CallBraid / v0.5</span>
       </footer>
     </main>
     <script id="trace" type="application/json">
@@ -731,6 +731,44 @@
               "small",
               "",
               t("Hard cap ", "硬上限 ") + cap + (series?.target_ms ? " · " + fmt(series.target_ms) : ""),
+            ),
+          );
+          if (info.confidence && Object.hasOwn(info.confidence, name)) {
+            const guard = info.confidence[name];
+            const word = {
+              trusted: t("Trusted", "采用历史"),
+              cautious: t("Cautious", "保守启动"),
+              fallback: t("Fallback", "降级"),
+              recovered: t("Recovered", "恢复"),
+            };
+            card.append(
+              make(
+                "small",
+                "",
+                t("Initial trust ", "初始可信度 ") + (guard.score * 100).toFixed(1) + "%",
+              ),
+            );
+            const phases = make("b", "phases", guard.events.map((e) => word[e.mode]).join(" → "));
+            phases.title = guard.events.map((e) => fmt(e.at) + " " + word[e.mode]).join(" / ");
+            card.append(phases);
+          }
+          $("pools").append(card);
+        }
+        for (const [name, n] of Object.entries(info.nodes ?? {})) {
+          const card = make("div", "worker");
+          card.append(
+            make("strong", "", t("Worker · ", "节点 · ") + name),
+            make(
+              "b",
+              "",
+              n.attempts + t(" attempts · ", " 次执行 · ") + n.slots + t(" slots", " 个工作位"),
+            ),
+            make(
+              "small",
+              "",
+              Object.entries(n.capacities)
+                .map(([k, v]) => k + " × " + v)
+                .join(", "),
             ),
           );
           $("pools").append(card);
@@ -872,8 +910,8 @@
         );
         $("hint").textContent = data.team
           ? t(
-              "Replay uses static budgets and declaration order. Prediction is off.",
-              "回放使用静态配额和声明顺序，关闭历史预测。",
+              "Replay uses global static budgets and declaration order. Placement and prediction are off.",
+              "回放使用全局静态配额和声明顺序，不模拟节点分配或历史预测。",
             )
           : data.adaptive
             ? t(
@@ -917,6 +955,8 @@
         ) {
           if (r.agent) {
             pair(t("Specialist", "角色"), r.agent);
+            if (!sim && r.nodes.length)
+              pair(t("Worker", "执行节点"), r.nodes.map((n) => n ?? "—").join(" → "));
             if (Object.hasOwn(data.team.estimates_ms, r.agent))
               pair(t("Predicted time", "预计执行时间"), fmt(data.team.estimates_ms[r.agent]));
             if (Object.hasOwn(data.team.usage, r.name))

@@ -7,11 +7,13 @@ from pathlib import Path
 
 from .adaptive import Adaptive
 from .chat import ChatClient, ChatError
+from .cluster_demo import cluster_run
 from .crew_demo import inventory_run
 from .demo import demo
 from .live import inventory
 from .report import analyze, render
 from .team import Predictive
+from .trust import Confidence
 
 
 def main(argv=None):
@@ -41,6 +43,12 @@ def main(argv=None):
         help="earlier team trace (repeat oldest first)",
     )
     team.add_argument("--out", type=Path, default=Path("out/team"))
+    team.add_argument(
+        "--guard", action="store_true", help="discount old history and detect drift"
+    )
+    cluster = commands.add_parser("cluster", help="run two loopback worker processes offline")
+    cluster.add_argument("--history", type=Path, action="append", default=[])
+    cluster.add_argument("--out", type=Path, default=Path("out/cluster"))
     for cmd in (live, example):
         cmd.add_argument(
             "--adaptive", action="store_true", help="adapt tool concurrency up to --workers"
@@ -54,7 +62,11 @@ def main(argv=None):
     stats.add_argument("trace", type=Path)
     args = cli.parse_args(argv)
     try:
-        if args.command == "team":
+        if args.command in ("team", "cluster"):
+            if args.command == "cluster":
+                args.key_file = None
+                args.live = False
+                args.guard = True
             if args.key_file and not args.live:
                 cli.error("--key-file requires --live")
             files = {p.resolve() for p in args.history}
@@ -65,14 +77,19 @@ def main(argv=None):
             ):
                 cli.error("keep inputs separate from team output")
             policy = Predictive(
-                history=[json.loads(p.read_text(encoding="utf-8")) for p in args.history[-3:]]
+                history=[json.loads(p.read_text(encoding="utf-8")) for p in args.history[-3:]],
+                confidence=Confidence() if args.guard else None,
             )
             client = (
                 ChatClient.deepseek(key_file=args.key_file, max_tokens=64)
                 if args.live
                 else None
             )
-            result = asyncio.run(inventory_run(client, policy=policy))
+            result = asyncio.run(
+                cluster_run(policy.history)
+                if args.command == "cluster"
+                else inventory_run(client, policy=policy)
+            )
             trace = result.trace
             print(
                 f"Verified 4 specialists, available stock 24, history traces: {trace['team']['sources']}"

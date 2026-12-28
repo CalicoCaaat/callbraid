@@ -125,7 +125,7 @@ class _Queue:
         self.done = {}
         self.after = {}
 
-    def admit(self, now):
+    def admit(self, now, place=None):
         for name in self.order:
             if name not in self.done and any(
                 self.done.get(dep) in ("error", "skipped") for dep in self.rows[name]["needs"]
@@ -140,6 +140,8 @@ class _Queue:
                 continue
             demand = self.demand[name]
             if any(self.used[k] + cost > self.limits[k] for k, cost in demand.items()):
+                continue
+            if place is not None and not place(row):
                 continue
             self.after.pop(name, None)
             self.active.add(name)
@@ -229,17 +231,20 @@ async def run(
             now = clock()
             if control:
                 queue.workers = control.limit
-            if _plan:
-                _plan.configure(queue)
-            admitted = list(queue.admit(now))
+            watch = _plan.configure(queue, now) if _plan else math.inf
+            admitted = list(
+                queue.admit(now, _plan.fleet.place if _plan and _plan.fleet else None)
+            )
             ticket = None
             if control:
                 ticket = (control.epoch, control.limit, len(queue.active) == control.limit)
             for name in admitted:
                 if _plan:
-                    ticket = _plan.ticket(queue, name)
+                    ticket = _plan.ticket(queue, name, now)
                 pending[asyncio.create_task(invoke(name))] = (name, ticket)
-            delay = max(0, (queue.wake(now) - clock()) / 1000)
+            if _plan and admitted and _plan.guards:
+                watch = min(watch, _plan.configure(queue, now))
+            delay = max(0, (min(watch, queue.wake(now)) - clock()) / 1000)
             if not pending:
                 if len(queue.done) == len(rows):
                     break

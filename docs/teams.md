@@ -39,7 +39,7 @@ A handler can return any Python value or a CallBraid `Session`. A successful ses
 
 - Omit the policy for static budgets and declaration order. This can win when the budget already matches the workload.
 - Use `Predictive()` to start each primary pool at two slots, capped by capacity. Add a latency target per service when there is a meaningful deadline. Overload and timeout feedback work without a target. Two slow saturated samples can cut a window with a target. Healthy saturated pools gradually grow.
-- Pass earlier traces, oldest first, for recurring workloads. The last `lookback` entries (default three) are considered. A matching scope, role, primary pool and resource costs are required. Set a new scope when changing provider, deployment, task mix or quota. The predictor has no automatic expiry or drift detector.
+- Pass earlier traces, oldest first, for recurring workloads. The last `lookback` entries (default three) are considered. A matching scope, role, primary pool and resource costs are required. Set a new scope when changing provider, deployment, task mix or quota. For age weighting and drift detection, enable [confidence-aware prediction](cluster.md).
 
 For each pool, the predictor groups historical attempts by occupied units at admission. It starts at the highest level within capacity with at least two observations and at least 75% successful attempts within the current target. Without a target, success alone counts. With insufficient evidence it uses the configured start. A higher level with at least two observations below that success threshold delays the next upward probe.
 

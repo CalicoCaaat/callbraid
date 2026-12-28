@@ -1,0 +1,879 @@
+{
+  "version": 1,
+  "title": "Agent team",
+  "workers": 6,
+  "limits": {
+    "api": 6,
+    "cpu": 1
+  },
+  "tools": [
+    {
+      "name": "0",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.1706,
+          "error": null,
+          "end": 22.533,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "1",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.1905,
+          "error": null,
+          "end": 22.5428,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "2",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.1991,
+          "error": null,
+          "end": 22.5498,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "3",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.2072,
+          "error": null,
+          "end": 22.5639,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "4",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.2149,
+          "error": null,
+          "end": 22.5568,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "5",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.2727,
+          "error": null,
+          "end": 22.5079,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "6",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 22.8625,
+          "error": null,
+          "end": 39.7513,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "7",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 22.892,
+          "error": null,
+          "end": 39.7313,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "8",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 22.9059,
+          "error": null,
+          "end": 39.7442,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "9",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 22.934,
+          "error": null,
+          "end": 39.7117,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "10",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 22.9504,
+          "error": null,
+          "end": 39.7383,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "11",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 22.9597,
+          "error": null,
+          "end": 39.7573,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "12",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 40.012,
+          "error": null,
+          "end": 58.3957,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "13",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 40.0328,
+          "error": null,
+          "end": 58.425,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "14",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 40.0418,
+          "error": null,
+          "end": 107.7434,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "15",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 40.0502,
+          "error": null,
+          "end": 176.9205,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "16",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 40.058,
+          "error": null,
+          "end": 209.9423,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "17",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 40.0662,
+          "error": null,
+          "end": 274.4776,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "18",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 58.7776,
+          "error": null,
+          "end": 240.9756,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "19",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 58.8099,
+          "error": null,
+          "end": 274.5072,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "20",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 274.8419,
+          "error": null,
+          "end": 292.2532,
+          "units": 2
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "21",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 274.8712,
+          "error": null,
+          "end": 292.286,
+          "units": 2
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "22",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 292.6724,
+          "error": null,
+          "end": 325.2154,
+          "units": 2
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "23",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 292.7049,
+          "error": null,
+          "end": 325.1917,
+          "units": 2
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "24",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 325.6256,
+          "error": null,
+          "end": 357.9661,
+          "units": 2
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "25",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 325.6528,
+          "error": null,
+          "end": 357.9899,
+          "units": 2
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "26",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 358.2814,
+          "error": null,
+          "end": 376.557,
+          "units": 2
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "27",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 358.3076,
+          "error": null,
+          "end": 376.5319,
+          "units": 2
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "28",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 376.8112,
+          "error": null,
+          "end": 406.9393,
+          "units": 2
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "29",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 376.8312,
+          "error": null,
+          "end": 406.8935,
+          "units": 2
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "30",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 407.5091,
+          "error": null,
+          "end": 440.1448,
+          "units": 3
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "31",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 407.5615,
+          "error": null,
+          "end": 440.1824,
+          "units": 3
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "32",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 407.5914,
+          "error": null,
+          "end": 440.1981,
+          "units": 3
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "33",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 440.7573,
+          "error": null,
+          "end": 458.6861,
+          "units": 4
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "34",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 440.8089,
+          "error": null,
+          "end": 458.7033,
+          "units": 4
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "35",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 440.8376,
+          "error": null,
+          "end": 458.663,
+          "units": 4
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "36",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 440.865,
+          "error": null,
+          "end": 458.6953,
+          "units": 4
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "37",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 458.9398,
+          "error": null,
+          "end": 477.2955,
+          "units": 5
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "38",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 458.9595,
+          "error": null,
+          "end": 477.3172,
+          "units": 5
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "39",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 458.9683,
+          "error": null,
+          "end": 477.3386,
+          "units": 5
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "40",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 458.976,
+          "error": null,
+          "end": 477.3337,
+          "units": 5
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "41",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 458.984,
+          "error": null,
+          "end": 477.3265,
+          "units": 5
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "42",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 477.5609,
+          "error": null,
+          "end": 509.5484,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "43",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 477.5792,
+          "error": null,
+          "end": 509.5397,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "44",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 477.5875,
+          "error": null,
+          "end": 509.5275,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "45",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 477.5949,
+          "error": null,
+          "end": 509.4792,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "46",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 477.6024,
+          "error": null,
+          "end": 509.5062,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "47",
+      "pool": "api",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 477.6102,
+          "error": null,
+          "end": 509.5159,
+          "units": 6
+        }
+      ],
+      "agent": "fetch",
+      "status": "ok"
+    },
+    {
+      "name": "sum",
+      "pool": "cpu",
+      "needs": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28",
+        "29",
+        "30",
+        "31",
+        "32",
+        "33",
+        "34",
+        "35",
+        "36",
+        "37",
+        "38",
+        "39",
+        "40",
+        "41",
+        "42",
+        "43",
+        "44",
+        "45",
+        "46",
+        "47"
+      ],
+      "attempts": [
+        {
+          "start": 509.7938,
+          "error": null,
+          "end": 509.8128,
+          "units": 1
+        }
+      ],
+      "agent": "merge",
+      "status": "ok"
+    }
+  ],
+  "team": {
+    "scope": "rebound",
+    "sources": 2,
+    "estimates_ms": {
+      "fetch": 27.894300000000015
+    },
+    "windows": {
+      "api": {
+        "target_ms": 55,
+        "events": [
+          {
+            "at": 0,
+            "limit": 6,
+            "reason": "start"
+          },
+          {
+            "at": 94.8726,
+            "limit": 2,
+            "reason": "drift"
+          },
+          {
+            "at": 406.9393,
+            "limit": 3,
+            "reason": "healthy"
+          },
+          {
+            "at": 440.1981,
+            "limit": 4,
+            "reason": "healthy"
+          },
+          {
+            "at": 458.7033,
+            "limit": 5,
+            "reason": "healthy"
+          },
+          {
+            "at": 477.3386,
+            "limit": 6,
+            "reason": "healthy"
+          }
+        ]
+      },
+      "cpu": {
+        "target_ms": null,
+        "events": [
+          {
+            "at": 0,
+            "limit": 1,
+            "reason": "start"
+          }
+        ]
+      }
+    },
+    "usage": {},
+    "recorded_at": 1798430973.2872503,
+    "confidence": {
+      "api": {
+        "score": 0.991377,
+        "events": [
+          {
+            "at": 0,
+            "mode": "trusted"
+          },
+          {
+            "at": 94.8726,
+            "mode": "fallback"
+          },
+          {
+            "at": 325.2154,
+            "mode": "recovered"
+          }
+        ]
+      },
+      "cpu": {
+        "score": 0.491414,
+        "events": [
+          {
+            "at": 0,
+            "mode": "cautious"
+          }
+        ]
+      }
+    }
+  }
+}

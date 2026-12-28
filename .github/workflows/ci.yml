@@ -36,6 +36,11 @@ jobs:
       - run: callbraid report examples/team-live.json -o out/team-live.html
       - run: callbraid report examples/team-drift.json -o out/team-drift.html
       - run: python -m benchmarks.dashboard --teams
+      - run: callbraid cluster --out out/cluster
+      - run: callbraid team --guard --history out/team/trace.json --out out/guarded
+      - run: callbraid report examples/dynamic-recovery.json -o out/dynamic-recovery.html
+      - run: callbraid report examples/cluster-live.json -o out/cluster-live.html
+      - run: python -m benchmarks.dashboard --dynamic
   style:
     runs-on: ubuntu-latest
     timeout-minutes: 5

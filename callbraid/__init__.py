@@ -5,10 +5,18 @@ from .agent import Session, agent
 from .batch import Batch, dispatch
 from .chat import ChatClient, ChatError
 from .core import Run, Tool, run
+from .nodes import Node, OutcomeUnknown, RemoteError, Unavailable, serve
 from .report import analyze, render
 from .team import Predictive, Specialist, Task, run_team
+from .trust import Confidence
 
 __all__ = [
+    "Node",
+    "serve",
+    "Confidence",
+    "OutcomeUnknown",
+    "RemoteError",
+    "Unavailable",
     "Adaptive",
     "Overloaded",
     "Predictive",

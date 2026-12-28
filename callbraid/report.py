@@ -161,6 +161,7 @@ def _feedback(trace, wall):
             prev = clean[-1]["limit"]
             if not (
                 (reason == "healthy" and limit == prev + 1)
+                or (reason == "drift" and limit < prev)
                 or (reason in ("latency", "overload") and limit == prev // 2)
             ):
                 raise ValueError("invalid feedback transition")
@@ -168,11 +169,83 @@ def _feedback(trace, wall):
     return dict(target_ms=target, events=clean)
 
 
+def _placements(trace):
+    nodes = {}
+    events = []
+    for name, node in trace["team"]["nodes"].items():
+        _label(name)
+        _number(node["slots"], "worker slots", integer=True, minimum=1)
+        for resource, cost in node["capacities"].items():
+            _label(resource)
+            _number(cost, "capacity", integer=True, minimum=1)
+        if not isinstance(node["roles"], list) or not node["roles"]:
+            raise ValueError("missing roles")
+        for role in node["roles"]:
+            _label(role)
+        nodes[name] = dict(
+            slots=node["slots"], roles=node["roles"], capacities=node["capacities"], attempts=0
+        )
+    for row in trace["tools"]:
+        for a in row["attempts"]:
+            if "node" not in a and a["error"] == "Unavailable":
+                continue
+            k = a["node"]
+            demand = _demand(row)
+            if (
+                k not in nodes
+                or row["agent"] not in nodes[k]["roles"]
+                or any(cost > nodes[k]["capacities"].get(r, 0) for r, cost in demand.items())
+            ):
+                raise ValueError("invalid worker assignment")
+            nodes[k]["attempts"] += 1
+            if a["start"] < a["end"]:
+                events.extend([(a["start"], 1, k, demand), (a["end"], -1, k, demand)])
+    used = {k: Counter() for k in nodes}
+    count = Counter()
+    for _, delta, k, demand in sorted(events, key=lambda event: event[:2]):
+        count[k] += delta
+        for r, cost in demand.items():
+            used[k][r] += delta * cost
+        if count[k] > nodes[k]["slots"] or any(
+            used[k][r] > nodes[k]["capacities"][r] for r in demand
+        ):
+            raise ValueError("worker budget exceeded")
+    return nodes
+
+
+def _trust(team, windows, wall):
+    result = {}
+    for pool, item in team["confidence"].items():
+        score = item["score"]
+        _number(score, "confidence")
+        if score > 1 or pool not in windows or not item["events"]:
+            raise ValueError("invalid confidence")
+        events = []
+        for e in item["events"]:
+            at, mode = e["at"], e["mode"]
+            _number(at, "transition time", minimum=events[-1]["at"] if events else 0)
+            if (
+                at > wall + 1e-6
+                or (not events and (at != 0 or mode not in ("trusted", "cautious")))
+                or (
+                    events
+                    and mode
+                    != ("recovered" if events[-1]["mode"] == "fallback" else "fallback")
+                )
+            ):
+                raise ValueError("invalid confidence transition")
+            events.append(dict(at=at, mode=mode))
+        result[pool] = dict(score=score, events=events)
+    return result
+
+
 def _team_stats(trace, wall):
     if "team" not in trace:
         return None
     team = trace["team"]
     _label(team["scope"])
+    if "recorded_at" in team:
+        _number(team["recorded_at"], "recorded_at")
     _number(team["sources"], "history count", integer=True)
     names = set()
     pools = set()
@@ -213,6 +286,8 @@ def _team_stats(trace, wall):
         usage=usage,
         estimates_ms=estimates,
         agents=sorted(roles),
+        **({"nodes": _placements(trace)} if "nodes" in team else {}),
+        **({"confidence": _trust(team, windows, wall)} if "confidence" in team else {}),
     )
 
 
@@ -269,6 +344,9 @@ def render(trace: dict) -> str:
             pool=r["pool"],
             resources=_demand(r),
             agent=r["agent"] if stats["team"] else None,
+            nodes=[a.get("node") for a in r["attempts"]]
+            if stats["team"] and "nodes" in stats["team"]
+            else [],
             status=r["status"],
             errors=[a["error"] for a in r["attempts"]],
             delays=[a.get("retry_ms", 0) for a in r["attempts"]],

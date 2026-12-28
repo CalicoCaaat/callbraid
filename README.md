@@ -5,7 +5,21 @@
 [![CI](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml/badge.svg)](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml)
 [简体中文](README.zh-CN.md) · [Download offline demo](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [Trace format](docs/trace.md) · [MIT](LICENSE)
 
-## New in 0.4 · Schedule a team from past runs
+## New in 0.5 · Decide when to trust history
+
+Use past runs to choose an initial service window, watch outstanding requests for slowdown and suspend predictions for the affected pool until it stabilizes. Run registered specialists on separate workers, with role restrictions and resource checks at both the coordinator and worker.
+
+```sh
+python -m callbraid cluster --out out/cluster
+python -m callbraid report examples/dynamic-recovery.json -o out/recovery.html
+python -m benchmarks.dashboard --dynamic
+```
+
+From a checkout, these commands run offline on Python 3.11+. The first launches two local worker processes and verifies an inventory handoff. The [multi-host guide](docs/cluster.md) covers SSH forwarding, confidence settings and failure handling. Existing `Predictive()` behavior remains the default for callers using that policy.
+
+**Measured trade-off.** With aged history and a capacity drop, median task P95 fell 60.0% while batch time rose 4.7%. Two local TCP workers finished an uneven workload 20.2% faster than a static v0.4 adapter. Three live DeepSeek pairs showed a 17.8% increase in median time. [Open the benchmark notes](benchmarks/DYNAMIC.md) · [Download the offline dashboard](https://github.com/CalicoCaaat/callbraid/releases/download/v0.5.0/dynamic-comparison.html)
+
+## 0.4 · Schedule a team from past runs
 
 Three specialists count stock and holds. A planner receives just their totals and checks that 24 units are available. Run this example from a checkout with Python 3.11+ and no API key.
 

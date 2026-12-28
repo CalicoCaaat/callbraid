@@ -31,14 +31,16 @@ def build(local, live):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     base = Path(__file__).parent / "results"
-    p.add_argument(
+    group = p.add_mutually_exclusive_group()
+    group.add_argument("--dynamic", action="store_true", help="compare v0.4 and v0.5")
+    group.add_argument(
         "--teams", action="store_true", help="compare v0.3 with the v0.4 team runner"
     )
     p.add_argument("--local", type=Path)
     p.add_argument("--live", type=Path)
     p.add_argument("--output", type=Path)
     args = p.parse_args()
-    prefix = "team-" if args.teams else ""
+    prefix = "dynamic-" if args.dynamic else "team-" if args.teams else ""
     args.local = args.local or base / (prefix + "local") / "runs.csv"
     args.live = args.live or base / (prefix + "live") / "runs.csv"
     args.output = args.output or Path("out") / (prefix + "comparison.html")

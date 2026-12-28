@@ -39,6 +39,12 @@ Since 0.3, an optional `adaptive` object records `target_ms` (positive number or
 
 The report projects known fields into an offline page. Labels, pool names, exception types and topology remain visible. Inspect them before sharing. Do not distribute an unreviewed trace or arbitrary HTML.
 
+## Worker and confidence fields in 0.5
+
+New team traces include `team.recorded_at`, a Unix timestamp in seconds at export. Execution offsets remain monotonic milliseconds. Traces recorded before 0.5 have unknown age unless the caller supplies ages. Guarded runs add `team.confidence[pool]` with an initial score in [0, 1] and timestamped modes. A pool starts trusted or cautious and may alternate between fallback and recovered. The window reason `drift` records a reduction capped by the configured start. [Control rules and examples](cluster.md)
+
+Distributed traces include `team.nodes`, a public map of worker names to slots, capacities and allowed roles. Each assigned attempt carries a `node` name. An unavailable attempt can have no node when all eligible workers have been excluded. Validation checks roles, aggregate resources, per-worker slots and resource overlaps. The worker count in the report counts assigned attempts including failures. What-if replay uses only aggregate budgets and recorded durations. It does not simulate placement, worker contention or link failures. Tokens used for worker authentication, socket addresses and task data are excluded. Review role and worker names before sharing.
+
 ## Team traces in 0.4
 
 The optional `team` object extends version 1. Use a 0.4 or newer reader for weighted budgets and team runs. Each team row has an `agent` role label and a primary `pool`. Each attempt records `units`, the total occupancy of that primary pool after all admissions in that scheduler tick. This includes other active reservations and can exceed the cost of this particular task.

@@ -23,6 +23,9 @@ python -m benchmarks.dashboard
 python -m callbraid report examples/team-live.json -o out/team-live.html
 python -m callbraid report examples/team-drift.json -o out/team-drift.html
 python -m benchmarks.dashboard --teams
+python -m callbraid report examples/dynamic-recovery.json -o out/dynamic-recovery.html
+python -m callbraid report examples/cluster-live.json -o out/cluster-live.html
+python -m benchmarks.dashboard --dynamic
 python tests/browser_smoke.py
 ```
 

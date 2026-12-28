@@ -4,6 +4,28 @@
 
 [English](README.md) · [下载交互式演示](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [追踪格式与算法](docs/trace.md) · [MIT 许可证](LICENSE)
 
+## v0.5 历史可信度与跨节点调度
+
+从源码目录运行以下命令，需要 Python 3.11 或更高版本。全程离线，无需模型密钥。
+
+```sh
+python -m callbraid cluster --out out/cluster
+python -m callbraid report examples/dynamic-recovery.json -o out/recovery.html
+python -m benchmarks.dashboard --dynamic
+```
+
+第一条命令会启动两个独立工作进程，分工计算库存，打开 `out/cluster/report.html` 可以查看每个任务的执行节点。第二条命令生成一次容量下降再恢复的执行报告。第三条命令生成可切换中英文的对比看板。
+
+- **历史可信度** 综合轨迹年龄、健康比例、有效样本量和不同批次数。可信度不足时从保守并发开始。
+- **在线降级与恢复** 设置延迟目标后，仍在执行的请求超出目标就会触发降级。连续健康完成后再逐步提高并发。
+- **跨节点协同** 按角色、空闲工作位和资源余量分配任务。工作节点独立校验配额，跨主机使用 SSH 端口转发。任务发出后若响应丢失，调度器会停止自动重试。
+
+![历史过期场景的任务 P95 对比](docs/dynamic-zh.png)
+
+在旧历史与容量下降叠加的实验里，任务 P95 降低 60.0%，整批耗时增加 4.7%。双进程负载倾斜实验耗时降低 20.2%。DeepSeek 实测每版各 3 轮，v0.5 耗时中位数增加 17.8%。节点实验使用同一台电脑上的两个 TCP 工作进程，尚未测量物理多机网络性能。
+
+[下载新版看板](https://github.com/CalicoCaaat/callbraid/releases/download/v0.5.0/dynamic-comparison.html) · [跨主机部署与算法](docs/cluster.md) · [对照实验和原始数据](benchmarks/DYNAMIC.md)
+
 ## v0.4 多智能体协同与预测式调度
 
 先让三个智能体分别核算两个仓库的库存和预留量，再由第四个智能体汇总，验证可用库存为 24。在源码目录用 Python 3.11 或更高版本执行以下命令，默认离线，无需密钥。

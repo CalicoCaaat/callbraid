@@ -26,15 +26,15 @@ SCENARIOS = ("mixed", "pipeline", "weighted", "drift")
 POLICIES = ("v03", "fixed", "cold", "warm")
 
 
-def baseline():
+def baseline(commit=BASE, alias="cb_v03"):
     """Read committed Python sources only. Never change the current working tree."""
-    raw = subprocess.check_output(["git", "archive", "--format=zip", BASE, "callbraid"])
+    raw = subprocess.check_output(["git", "archive", "--format=zip", commit, "callbraid"])
     with tempfile.TemporaryDirectory() as temp, zipfile.ZipFile(io.BytesIO(raw)) as z:
         for path in z.namelist():
             if path.endswith(".py"):
                 z.extract(path, temp)
         spec = importlib.util.spec_from_file_location(
-            "cb_v03", Path(temp) / "callbraid" / "__init__.py"
+            alias, Path(temp) / "callbraid" / "__init__.py"
         )
         mod = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = mod
