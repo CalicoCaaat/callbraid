@@ -1,0 +1,15 @@
+scenario,stream,step,slot,policy,profile,bucket,signal,reason,gate,probes,prior,rejected,blocked,front,candidates,elapsed_ms,p95_ms,cost,tokens,requests,utilization,reward,status
+flash,1,1,0,train,default,short-quiet,quiet,cold,baseline,0,0,0,0,,0,1077.4688,559.5185999999999,116,116,4,0.6333241412751076,0.4806129120999122,ok
+flash,1,2,0,train,brief,short-quiet,quiet,explore,open,1,0,0,0,default,1,1042.5689,534.6668000000001,59,59,4,0.5917004099618589,0.5891892446567475,ok
+flash,1,1,1,v06,default,pooled,quiet,cold,none,,0,0,0,,0,1478.8253,881.1832,116,116,4,0.5596926576381226,0.45010424480220906,ok
+flash,1,1,2,full,default,short-quiet,quiet,cold,baseline,0,1,0,0,default|brief,2,1168.7194,732.2924,116,116,4,0.610732801504033,0.4687235405964062,ok
+flash,1,2,1,full,default,short-quiet,quiet,exploit,budget,0,1,0,0,default|brief,2,1027.3247,596.433,116,116,4,0.6767778934034849,0.4835701412135274,ok
+flash,1,2,2,v06,brief,pooled,quiet,explore,none,,0,0,0,,0,1255.6467,648.8587,59,59,4,0.5912150490882607,0.5750788873270573,ok
+flash,1,3,1,v06,brief,pooled,quiet,exploit,none,,0,0,0,,0,955.9261,508.3303,59,59,4,0.6291442610228752,0.5966545387514682,ok
+flash,1,3,2,full,brief,short-quiet,quiet,explore,open,1,1,0,0,default|brief,2,1076.8188,600.6890999999999,59,59,4,0.6219391916504295,0.5861783168953052,ok
+flash,1,4,1,full,brief,short-quiet,quiet,exploit,open,1,1,0,0,default|brief,2,1237.0404,703.2894,59,59,4,0.6077673470526648,0.5746380365205461,ok
+flash,1,4,2,v06,brief,pooled,quiet,exploit,none,,0,0,0,,0,1151.2797,692.7343000000001,59,59,4,0.6735886178521715,0.5818700148138637,ok
+flash,1,5,1,v06,brief,pooled,quiet,exploit,none,,0,0,0,,0,1243.5628,721.608,59,59,4,0.5460050241189061,0.570650656508957,ok
+flash,1,5,2,full,brief,short-quiet,quiet,exploit,open,1,1,0,0,default|brief,2,1108.4505,615.0966,59,59,4,0.6290145986096394,0.5845002851892197,ok
+flash,1,6,1,full,brief,short-quiet,quiet,exploit,open,1,1,0,0,default|brief,2,1159.7061,728.2532,59,59,4,0.5866217335294075,0.5759171518712292,ok
+flash,1,6,2,v06,brief,pooled,quiet,exploit,none,,0,0,0,,0,904.4691,475.0985,59,59,4,0.6081184283851417,0.6000414670804342,ok

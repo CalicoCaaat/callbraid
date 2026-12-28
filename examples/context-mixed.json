@@ -1,0 +1,379 @@
+{
+  "version": 1,
+  "title": "Online team",
+  "workers": 6,
+  "limits": {
+    "work": 2,
+    "cpu": 1
+  },
+  "tools": [
+    {
+      "name": "0",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 87.9709,
+          "error": null,
+          "end": 103.0647,
+          "units": 2
+        }
+      ],
+      "agent": "left",
+      "status": "ok"
+    },
+    {
+      "name": "1",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.0994,
+          "error": null,
+          "end": 26.1642,
+          "units": 2
+        }
+      ],
+      "agent": "right",
+      "status": "ok"
+    },
+    {
+      "name": "2",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 88.0148,
+          "error": null,
+          "end": 103.0112,
+          "units": 2
+        }
+      ],
+      "agent": "left",
+      "status": "ok"
+    },
+    {
+      "name": "3",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.116,
+          "error": null,
+          "end": 26.1829,
+          "units": 2
+        }
+      ],
+      "agent": "right",
+      "status": "ok"
+    },
+    {
+      "name": "4",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 103.5042,
+          "error": null,
+          "end": 118.5849,
+          "units": 2
+        }
+      ],
+      "agent": "left",
+      "status": "ok"
+    },
+    {
+      "name": "5",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 26.3393,
+          "error": null,
+          "end": 56.8431,
+          "units": 2
+        }
+      ],
+      "agent": "right",
+      "status": "ok"
+    },
+    {
+      "name": "6",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 103.554,
+          "error": null,
+          "end": 118.623,
+          "units": 2
+        }
+      ],
+      "agent": "left",
+      "status": "ok"
+    },
+    {
+      "name": "7",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 26.3557,
+          "error": null,
+          "end": 56.7945,
+          "units": 2
+        }
+      ],
+      "agent": "right",
+      "status": "ok"
+    },
+    {
+      "name": "8",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 118.956,
+          "error": null,
+          "end": 149.1451,
+          "units": 2
+        }
+      ],
+      "agent": "left",
+      "status": "ok"
+    },
+    {
+      "name": "9",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 57.2458,
+          "error": null,
+          "end": 87.6211,
+          "units": 2
+        }
+      ],
+      "agent": "right",
+      "status": "ok"
+    },
+    {
+      "name": "10",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 118.993,
+          "error": null,
+          "end": 149.1942,
+          "units": 2
+        }
+      ],
+      "agent": "left",
+      "status": "ok"
+    },
+    {
+      "name": "11",
+      "pool": "work",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 57.2837,
+          "error": null,
+          "end": 87.5783,
+          "units": 2
+        }
+      ],
+      "agent": "right",
+      "status": "ok"
+    },
+    {
+      "name": "join",
+      "pool": "cpu",
+      "needs": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11"
+      ],
+      "attempts": [
+        {
+          "start": 149.3895,
+          "error": null,
+          "end": 149.4043,
+          "units": 1
+        }
+      ],
+      "agent": "merge",
+      "status": "ok"
+    }
+  ],
+  "team": {
+    "scope": "target",
+    "sources": 3,
+    "estimates_ms": {
+      "left": 15.59490000000001,
+      "right": 21.200300000000002,
+      "merge": 0.023099999999999454
+    },
+    "windows": {
+      "cpu": {
+        "target_ms": null,
+        "events": [
+          {
+            "at": 0,
+            "limit": 1,
+            "reason": "start"
+          }
+        ]
+      },
+      "work": {
+        "target_ms": 55,
+        "events": [
+          {
+            "at": 0,
+            "limit": 2,
+            "reason": "start"
+          }
+        ]
+      }
+    },
+    "usage": {
+      "1": {
+        "requests": 1,
+        "tokens": 160
+      },
+      "3": {
+        "requests": 1,
+        "tokens": 160
+      },
+      "7": {
+        "requests": 1,
+        "tokens": 160
+      },
+      "5": {
+        "requests": 1,
+        "tokens": 160
+      },
+      "11": {
+        "requests": 1,
+        "tokens": 160
+      },
+      "9": {
+        "requests": 1,
+        "tokens": 160
+      },
+      "2": {
+        "requests": 1,
+        "tokens": 160
+      },
+      "0": {
+        "requests": 1,
+        "tokens": 160
+      },
+      "4": {
+        "requests": 1,
+        "tokens": 160
+      },
+      "6": {
+        "requests": 1,
+        "tokens": 160
+      },
+      "8": {
+        "requests": 1,
+        "tokens": 160
+      },
+      "10": {
+        "requests": 1,
+        "tokens": 160
+      }
+    },
+    "recorded_at": 1798457276.1711836,
+    "confidence": {
+      "cpu": {
+        "score": 0.749667,
+        "events": [
+          {
+            "at": 0,
+            "mode": "trusted"
+          }
+        ]
+      },
+      "work": {
+        "score": 0.999723,
+        "events": [
+          {
+            "at": 0,
+            "mode": "trusted"
+          }
+        ]
+      }
+    },
+    "learning": {
+      "profile": "paced",
+      "reason": "explore",
+      "round": 8,
+      "decision": {
+        "bucket": "short-quiet",
+        "gate": "open",
+        "blocked": [
+          "economy"
+        ],
+        "front": [
+          "default",
+          "paced"
+        ],
+        "priors": [
+          "default",
+          "paced"
+        ],
+        "points": {
+          "default": [
+            70.25185335644882,
+            32.96331241878351,
+            2160.0,
+            0.6420816256165391
+          ],
+          "paced": [
+            134.77430000784807,
+            31.1011,
+            2160.0,
+            0.325046516020604
+          ]
+        },
+        "pareto": true,
+        "probes": 2,
+        "breach": false,
+        "rejected": false
+      },
+      "workers": 6,
+      "objective": {
+        "wall": 0.35,
+        "tail": 0.3,
+        "cost": 0.3,
+        "utilization": 0.05,
+        "wall_ms": 100,
+        "p95_ms": 40,
+        "cost_target": 1000,
+        "per_token": 1,
+        "per_request": 20
+      },
+      "wall_ms": 151.2624000024516,
+      "p95_ms": 30.5038,
+      "utilization": 0.3243692197523737,
+      "tokens": 1920,
+      "requests": 12,
+      "cost": 2160,
+      "status": "ok",
+      "reward": 0.42065536955915833
+    }
+  }
+}

@@ -45,6 +45,11 @@ jobs:
       - run: callbraid learn --rounds 1 --resume out/learn/state.json --out out/resumed
       - run: callbraid report examples/learn-live.json -o out/learn-live.html
       - run: python -m benchmarks.dashboard --online
+      - run: callbraid context --rounds 6 --scope source --out out/source
+      - run: callbraid context --rounds 2 --scope target --transfer-from source --resume out/source/state.json --out out/target
+      - run: callbraid report examples/context-mixed.json -o out/context-mixed.html
+      - run: callbraid report examples/context-live.json -o out/context-live.html
+      - run: python -m benchmarks.dashboard --context
   style:
     runs-on: ubuntu-latest
     timeout-minutes: 5

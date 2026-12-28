@@ -39,6 +39,12 @@ Since 0.3, an optional `adaptive` object records `target_ms` (positive number or
 
 The report projects known fields into an offline page. Labels, pool names, exception types and topology remain visible. Inspect them before sharing. Do not distribute an unreviewed trace or arbitrary HTML.
 
+## Contextual decisions in 0.7
+
+An optional `team.learning.decision` records the pre-dispatch bucket, gate, eligible estimates (`points`), non-dominated profile labels (`front`), excluded labels (`blocked`), contributing source profiles (`priors`) and whether Pareto filtering was enabled. Points contain wall milliseconds, task P95 milliseconds, usage cost and occupied worker fraction in that order. Untried options without estimates have no point. The gate can be baseline, budget, rollback or open. The round and cumulative probe count are specific to this scope and bucket.
+
+After execution, `breach` describes the selected outcome and `rejected` records whether the selected profile's prior has been disabled. The latter can remain true across multiple rounds. Raw token input size, pressure value and source label are not required for rendering. The report checks the front against the recorded points. State snapshots have their own version 2 schema. See [contextual scheduling](contextual.md).
+
 ## Online learning fields in 0.6
 
 An optimized run adds `team.learning` with the profile name, round number, original worker budget, objective settings, reward and decision reason (`cold`, `explore` or `exploit`). The selected worker ceiling and pool limits stay in the ordinary execution fields. The status can be `ok`, `failed`, `invalid` or `unmetered`. The latter three receive −1. A rejected output makes the run invalid even if its individual task calls succeeded.

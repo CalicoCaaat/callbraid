@@ -265,6 +265,23 @@ class OnlineScheduler:
             choices.append((jobs, limits, ceiling))
         return choices
 
+    def _decide(self, key_for, scope, context):
+        if context is not None:
+            raise ValueError("context requires ContextualScheduler")
+        key = key_for(scope)
+        state = self._states.get(key, dict(round=0, arms=[[0.0, 0.0] for _ in self.profiles]))
+        index, reason = self._select(state["arms"])
+        return index, reason, (key, state)
+
+    def _update(self, decision, index, metrics):
+        key, state = decision
+        arms = [[n * self.discount, s * self.discount] for n, s in state["arms"]]
+        arms[index][0] += 1
+        arms[index][1] += metrics["reward"]
+        step = state["round"] + 1
+        self._states[key] = dict(round=step, arms=arms)
+        return dict(round=step)
+
     async def run(
         self,
         tasks,
@@ -277,6 +294,7 @@ class OnlineScheduler:
         nodes=None,
         title="Online team",
         verify=None,
+        context=None,
     ):
         """Run exactly one profile. Validation must be a synchronous predicate on values."""
         if self._running:
@@ -294,9 +312,11 @@ class OnlineScheduler:
         active = [{pools[t.agent] for t in jobs} for jobs, _, _ in choices]
         if not set(policy.targets_ms) <= set.union(*active):
             raise ValueError("unknown latency target")
-        key = self._context(tasks, roles, scope, workers, capacities, policy, nodes)
-        state = self._states.get(key, dict(round=0, arms=[[0.0, 0.0] for _ in choices]))
-        index, reason = self._select(state["arms"])
+
+        def key_for(namespace):
+            return self._context(tasks, roles, namespace, workers, capacities, policy, nodes)
+
+        index, reason, decision = self._decide(key_for, scope, context)
         jobs, limits, ceiling = choices[index]
         if set(policy.targets_ms) - active[index]:
             policy = replace(
@@ -322,15 +342,11 @@ class OnlineScheduler:
                 if not isinstance(valid, bool):
                     raise ValueError("verify must return a bool")
             metrics = measure(result, self.objective, elapsed, workers, self.metered, valid)
-            arms = [[n * self.discount, s * self.discount] for n, s in state["arms"]]
-            arms[index][0] += 1
-            arms[index][1] += metrics["reward"]
-            step = state["round"] + 1
-            self._states[key] = dict(round=step, arms=arms)
+            details = self._update(decision, index, metrics)
             result.trace["team"]["learning"] = dict(
                 profile=self.profiles[index].name,
                 reason=reason,
-                round=step,
+                **details,
                 workers=workers,
                 objective=asdict(self.objective),
                 **metrics,

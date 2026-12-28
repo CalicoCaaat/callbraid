@@ -239,6 +239,49 @@ def _trust(team, windows, wall):
     return result
 
 
+def _decision(d, step):
+    from .contextual import pareto_front
+
+    if d["bucket"] not in (
+        "short-quiet",
+        "short-busy",
+        "long-quiet",
+        "long-busy",
+        "pooled",
+    ) or d["gate"] not in ("baseline", "open", "budget", "rollback"):
+        raise ValueError("invalid decision")
+    for key in ("breach", "rejected", "pareto"):
+        if type(d[key]) is not bool:
+            raise ValueError("invalid decision flag")
+    _number(d["probes"], "probes", integer=True)
+    if d["probes"] >= step:
+        raise ValueError("invalid probe count")
+    for key in ("front", "blocked", "priors"):
+        if not isinstance(d[key], list):
+            raise ValueError("expected profile labels")
+        for name in d[key]:
+            _label(name)
+    if any(not isinstance(v, list) for v in d["points"].values()) or sorted(
+        pareto_front(d["points"])
+    ) != sorted(d["front"]):
+        raise ValueError("invalid Pareto front")
+    return {
+        k: d[k]
+        for k in (
+            "bucket",
+            "gate",
+            "probes",
+            "blocked",
+            "front",
+            "priors",
+            "points",
+            "pareto",
+            "breach",
+            "rejected",
+        )
+    }
+
+
 def _learning(item, workers):
     from .optimize import Objective
 
@@ -264,7 +307,7 @@ def _learning(item, workers):
         or abs(objective.score(item) - item["reward"]) > 1e-8
     ):
         raise ValueError("invalid learning metrics")
-    return {
+    result = {
         k: item[k]
         for k in (
             "profile",
@@ -282,6 +325,9 @@ def _learning(item, workers):
             "reward",
         )
     }
+    if "decision" in item:
+        result["decision"] = _decision(item["decision"], item["round"])
+    return result
 
 
 def _team_stats(trace, wall):

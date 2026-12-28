@@ -28,6 +28,9 @@ python -m callbraid report examples/cluster-live.json -o out/cluster-live.html
 python -m benchmarks.dashboard --dynamic
 python -m callbraid report examples/learn-live.json -o out/learn-live.html
 python -m benchmarks.dashboard --online
+python -m callbraid report examples/context-mixed.json -o out/context-mixed.html
+python -m callbraid report examples/context-live.json -o out/context-live.html
+python -m benchmarks.dashboard --context
 python tests/browser_smoke.py
 ```
 

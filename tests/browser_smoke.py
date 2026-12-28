@@ -136,5 +136,30 @@ with sync_playwright() as pw:
     for width in (768, 390, 320):
         page.set_viewport_size({"width": width, "height": 820})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.set_viewport_size({"width": 1200, "height": 920})
+    page.goto(Path("out/context-mixed.html").resolve().as_uri())
+    assert page.locator(".frontier .efficient").count() >= 1
+    page.locator("#lang").click()
+    assert "迁移先验" in page.locator("#learning").inner_text()
+    page.locator("#forecast").click()
+    assert not page.locator("#learning").is_visible()
+    page.goto(Path("out/context-live.html").resolve().as_uri())
+    assert "brief" in page.locator(".frontier").inner_text()
+    page.goto(Path("out/context-comparison.html").resolve().as_uri())
+    page.locator("#lang").click()
+    assert page.locator("#map button").count() == 48
+    assert "3.4%" in page.locator("#summary").inner_text()
+    page.locator("#map button").nth(4).click()
+    page.screenshot(path="out/context-zh.png", full_page=True)
+    page.locator("#choice").select_option("no_transfer")
+    assert "迁移先验 无" in page.locator("#detail").inner_text()
+    page.locator("#metric").select_option("elapsed_ms")
+    assert "-25.5%" in page.locator("#summary").inner_text()
+    for width in (768, 390, 320):
+        page.set_viewport_size({"width": width, "height": 820})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.locator("#tabs button").last.click()
+    assert page.locator("#map button").count() == 6
+    assert page.locator("#choice option").count() == 2
     assert not errors, errors
     browser.close()

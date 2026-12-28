@@ -533,6 +533,23 @@
       #team .pair {
         flex-wrap: wrap;
       }
+      .frontier {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+        gap: 10px;
+        margin-top: 8px;
+      }
+      .frontier div {
+        background: #f3f6f7;
+        border-left: 3px solid #aec4ca;
+        padding: 10px;
+        border-radius: 6px;
+        font-size: 13px;
+      }
+      .frontier div.efficient {
+        background: #e6f6f0;
+        border-color: #00806c;
+      }
     </style>
   </head>
   <body>
@@ -623,7 +640,7 @@
         <span
           data-t="Replay holds tool durations, retry outcomes and pool limits fixed. Real latency may vary.|模拟固定每次耗时、重试结果和资源池限制，实际延时可能不同。"
         ></span
-        ><span>CallBraid / v0.6</span>
+        ><span>CallBraid / v0.7</span>
       </footer>
     </main>
     <script id="trace" type="application/json">
@@ -731,6 +748,62 @@
             t("Worker occupancy ", "工作位占用率 ") + (item.utilization * 100).toFixed(1) + "%",
           ].join("  /  ");
           $("learning").replaceChildren(make("strong", "", header), make("div", "sub", line));
+          const d = item.decision;
+          if (d) {
+            const gate = {
+              baseline: t("Baseline", "基线起步"),
+              budget: t("Probe budget held", "探索预算限制"),
+              rollback: t("Rollback", "回退基线"),
+              open: t("Open", "正常选择"),
+            };
+            const notes = [
+              d.bucket,
+              gate[d.gate],
+              t("Probes ", "探索次数 ") + d.probes,
+              t("Transfer ", "迁移先验 ") + (d.priors.join(", ") || "—"),
+              t("Blocked ", "已拦截 ") + (d.blocked.join(", ") || "—"),
+            ];
+            if (d.breach) notes.push(t("Limit breached", "触及风险限制"));
+            if (d.rejected) notes.push(t("Prior rejected", "已停用该先验"));
+            $("learning").append(make("div", "", notes.join(" · ")));
+            if (Object.keys(d.points).length) {
+              $("learning").append(
+                make(
+                  "strong",
+                  "",
+                  t("Before dispatch · ", "调度前估计 · ") +
+                    (d.pareto
+                      ? t("Pareto filter on", "启用 Pareto 筛选")
+                      : t("Filter off", "筛选已关闭")),
+                ),
+              );
+              const cards = make("div", "frontier");
+              for (const [name, values] of Object.entries(d.points)) {
+                const efficient = d.front.includes(name);
+                const card = make("div", efficient ? "efficient" : "");
+                card.append(
+                  make(
+                    "strong",
+                    "",
+                    name + " · " + (efficient ? t("Frontier", "前沿") : t("Dominated", "被支配")),
+                  ),
+                  make("p", "", fmt(values[0]) + " · P95 " + fmt(values[1])),
+                  make(
+                    "span",
+                    "",
+                    t("Cost ", "成本 ") +
+                      values[2].toFixed(1) +
+                      " · " +
+                      t("Busy ", "占用 ") +
+                      (100 * values[3]).toFixed(1) +
+                      "%",
+                  ),
+                );
+                cards.append(card);
+              }
+              $("learning").append(cards);
+            }
+          }
         }
         const uses = Object.values(info.usage);
         const tokens = uses.some((x) => x.tokens == null) ? "—" : uses.reduce((v, x) => v + x.tokens, 0);

@@ -1,5 +1,7 @@
 # CallBraid 0.3 · Adaptive concurrency experiments
 
+Latest comparison · [v0.7 vs v0.6 with four leave-one-out ablations](CONTEXT.md).
+
 For team scheduling, see [v0.6 online learning](ONLINE.md), [v0.5 vs v0.4 under changing capacity](DYNAMIC.md) and [v0.4 vs v0.3 with matched workloads](TEAMS.md).
 
 [Local data](results/local/runs.csv) · [Live data](results/live/runs.csv) · [Exploratory pilot](results/pilot/runs.csv) · [Offline dashboard](https://github.com/CalicoCaaat/callbraid/releases/download/v0.3.0/comparison.html)

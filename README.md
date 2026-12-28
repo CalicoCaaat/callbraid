@@ -5,7 +5,21 @@
 [![CI](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml/badge.svg)](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml)
 [简体中文](README.zh-CN.md) · [Download offline demo](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [Trace format](docs/trace.md) · [MIT](LICENSE)
 
-## New in 0.6 · Learn which scheduling profile fits your workload
+## New in 0.7 · Contextual scheduling with bounded exploration
+
+Give a team a pre-run pressure estimate and an input token count. Each workload bucket learns separately. A probe budget limits tests of unfamiliar options. Compatible evidence from a named source can inform a new scope. The scheduler filters dominated profiles on four dimensions before applying discounted UCB.
+
+```sh
+python -m callbraid context --scope source --out out/source
+python -m callbraid context --scope target --transfer-from source --resume out/source/state.json --out out/target
+python -m benchmarks.dashboard --context
+```
+
+These examples run offline from a Python 3.11+ checkout. Inspect **out/target/report.html** for pre-dispatch estimates and **out/context-comparison.html** for the release comparison and four ablations. The guard enforces a probe count. A trial can still exceed a latency or spending target.
+
+Across four synthetic workloads, v0.7 took 30.2% less target time and used 61.8% more simulated tokens. Charging all source collection time to this batch erased the time saving. The small live DeepSeek comparison showed a lower mean reward for v0.7. [Decision rules](docs/contextual.md) · [Results, costs and limitations](benchmarks/CONTEXT.md) · [Download the dashboard](https://github.com/CalicoCaaat/callbraid/releases/download/v0.7.0/context-comparison.html)
+
+## 0.6 · Learn which scheduling profile fits your workload
 
 Give a team a set of approved execution profiles and choose how much to value wall time, task P95, usage cost and worker occupancy. A discounted upper confidence bound selects one profile per graph, then updates from the actual outcome. The underlying scheduler still enforces resource limits and watches for drift.
 

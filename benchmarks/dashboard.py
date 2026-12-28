@@ -6,11 +6,49 @@ import json
 from pathlib import Path
 
 
-def build(local, live, online=False):
+def build(local, live, online=False, contextual=False):
     rows = []
     for path in (local, live):
         with path.open("r", encoding="utf-8", newline="") as stream:
             for raw in csv.DictReader(stream):
+                if contextual:
+                    rows.append(
+                        {
+                            k: raw[k]
+                            if k
+                            in (
+                                "scenario",
+                                "policy",
+                                "profile",
+                                "signal",
+                                "reason",
+                                "gate",
+                                "front",
+                            )
+                            else float(raw[k])
+                            for k in (
+                                "scenario",
+                                "policy",
+                                "profile",
+                                "signal",
+                                "reason",
+                                "gate",
+                                "front",
+                                "stream",
+                                "step",
+                                "elapsed_ms",
+                                "p95_ms",
+                                "cost",
+                                "tokens",
+                                "utilization",
+                                "reward",
+                                "blocked",
+                                "prior",
+                                "rejected",
+                            )
+                        }
+                    )
+                    continue
                 if online:
                     rows.append(
                         {
@@ -48,7 +86,9 @@ def build(local, live, online=False):
                 rows.append(row)
     template = (
         Path(__file__)
-        .with_name("online.html" if online else "dashboard.html")
+        .with_name(
+            "context.html" if contextual else "online.html" if online else "dashboard.html"
+        )
         .read_text(encoding="utf-8")
     )
     return template.replace(
@@ -61,6 +101,9 @@ def main():
     base = Path(__file__).parent / "results"
     group = p.add_mutually_exclusive_group()
     group.add_argument(
+        "--context", action="store_true", help="compare v0.6, v0.7 and four ablations"
+    )
+    group.add_argument(
         "--online", action="store_true", help="compare v0.5 and the online learner"
     )
     group.add_argument("--dynamic", action="store_true", help="compare v0.4 and v0.5")
@@ -72,7 +115,9 @@ def main():
     p.add_argument("--output", type=Path)
     args = p.parse_args()
     prefix = (
-        "online-"
+        "context-"
+        if args.context
+        else "online-"
         if args.online
         else "dynamic-"
         if args.dynamic
@@ -85,7 +130,7 @@ def main():
     args.output = args.output or Path("out") / (prefix + "comparison.html")
     if args.output.resolve() in (args.live.resolve(), args.local.resolve()):
         p.error("choose a new output path")
-    html = build(args.local, args.live, args.online)
+    html = build(args.local, args.live, args.online, args.context)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(html, encoding="utf-8")
     print(args.output.resolve().as_uri())

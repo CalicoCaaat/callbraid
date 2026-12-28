@@ -3,6 +3,7 @@
 import asyncio
 import random
 
+from .contextual import Context, ContextualScheduler, Guardrails
 from .optimize import Objective, OnlineScheduler, Profile
 from .team import Predictive
 from .trust import Confidence
@@ -16,11 +17,12 @@ ROUTES = {"left": "local", "right": "compact"}
 METERED = ("left", "right", "compact")
 
 
-def learner(priority):
+def learner(priority, probe_share=None):
     objective = Objective(
         *PRIORITIES[priority], wall_ms=100, p95_ms=40, cost_target=1000, per_request=20
     )
-    return OnlineScheduler(
+    cls = OnlineScheduler if probe_share is None else ContextualScheduler
+    return cls(
         [
             Profile("default"),
             Profile("paced", limits={"work": 2}),
@@ -30,6 +32,11 @@ def learner(priority):
         metered=METERED,
         discount=0.85,
         exploration=0.075,
+        **(
+            {"guardrails": Guardrails(probe_share=probe_share)}
+            if probe_share is not None
+            else {}
+        ),
     )
 
 
@@ -77,31 +84,47 @@ def verified(values):
     return values.get("join") == 78 and all(values.get(str(i)) == str(i + 1) for i in range(12))
 
 
-async def learn_demo(priority, rounds, state=None):
+async def learn_demo(
+    priority, rounds, state=None, *, probe_share=None, scope="demo", transfer_from=None
+):
     import callbraid as cb
 
-    optimizer = learner(priority)
+    optimizer = learner(priority, probe_share)
     if state is not None:
         optimizer.restore(state)
     prior = []
     for i in range(rounds):
-        tasks, roles, caps = synthetic(cb, 6000 + i, 6)
+        busy = probe_share is not None and i % 2 == 1
+        tasks, roles, caps = synthetic(cb, 6000 + i, 2 if busy else 6)
         result = await optimizer.run(
             tasks,
             roles,
             capacities=caps,
-            scope="demo",
+            scope=scope,
+            context=Context(159, 0.8 if busy else 0.2, transfer_from)
+            if probe_share is not None
+            else None,
             workers=6,
             policy=Predictive(
                 history=prior[-3:], start=6, targets_ms={"work": 55}, confidence=Confidence()
             ),
             verify=verified,
-            title="Online scheduling / " + priority,
+            title=(
+                "Contextual scheduling / "
+                if probe_share is not None
+                else "Online scheduling / "
+            )
+            + priority,
         )
         if not result.ok:
             raise RuntimeError("invalid demo result")
         prior.append(result.trace)
         item = result.trace["team"]["learning"]
+        if "decision" in item:
+            d = item["decision"]
+            print(
+                f"{d['bucket']} {d['gate']} | priors {len(d['priors'])} | Pareto {', '.join(d['front']) or '-'}"
+            )
         print(
             f"{item['round']:3}  {item['profile']:10} {item['reason']:8} {item['wall_ms']:6.1f} ms  {item['tokens']:4} simulated tokens  reward {item['reward']:.3f}"
         )

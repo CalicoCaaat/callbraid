@@ -4,6 +4,24 @@
 
 [English](README.md) · [下载交互式演示](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [追踪格式与算法](docs/trace.md) · [MIT 许可证](LICENSE)
 
+## v0.7 上下文感知、安全探索与 Pareto 筛选
+
+调度器按输入长度和运行前的压力估计分别学习，限制每组的探索次数。当新方案触发风险限制时，下一轮回退到基线。可以指定相关任务作为迁移来源，经验的影响随本地反馈增加而减弱。选择前先比较耗时、P95、成本和工作位占用率，排除被其他已知方案全面超越的选项。
+
+```sh
+python -m callbraid context --scope source --out out/source
+python -m callbraid context --scope target --transfer-from source --resume out/source/state.json --out out/target
+python -m benchmarks.dashboard --context
+```
+
+以上命令在 Python 3.11+ 源码目录中离线运行。打开 `out/target/report.html` 查看调度前的候选前沿和限制原因。打开 `out/context-comparison.html` 切换版本与消融组，点击轮次查看具体决策。
+
+![上下文调度、四组消融和逐轮选择](docs/context-zh.png)
+
+本地四组场景中，相对 v0.6，目标任务平均耗时降低 30.2%，模拟 Token 增加 61.8%。若专为这批任务采集迁移经验，计入采样后总耗时增加 1.1%。安全探索能限制试跑次数，无法保证每次试跑都符合耗时和费用目标。真实 DeepSeek 样本每版各 6 轮，新版平均得分低 3.0%。
+
+[下载交互看板](https://github.com/CalicoCaaat/callbraid/releases/download/v0.7.0/context-comparison.html) · [算法、迁移和接口](docs/contextual.md) · [版本对照、消融与原始数据](benchmarks/CONTEXT.md)
+
 ## v0.6 多目标优化与在线学习
 
 用端到端耗时、任务 P95、调用成本和工作位占用率四项权重表达偏好。调度器每轮从允许的方案中选择一个，执行完成后更新估计。旧经验逐轮衰减，原有并发控制、节点配额和过载保护继续生效。

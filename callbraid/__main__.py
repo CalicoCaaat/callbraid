@@ -57,6 +57,14 @@ def main(argv=None):
     learn.add_argument("--rounds", type=int, default=8)
     learn.add_argument("--resume", type=Path)
     learn.add_argument("--out", type=Path, default=Path("out/learn"))
+    context = commands.add_parser("context", help="alternate quiet and busy contexts offline")
+    context.add_argument("--rounds", type=int, default=12)
+    context.add_argument("--resume", type=Path)
+    context.add_argument("--out", type=Path, default=Path("out/context"))
+    context.add_argument("--priority", choices=PRIORITIES, default="balanced")
+    context.add_argument("--scope", default="demo")
+    context.add_argument("--transfer-from")
+    context.add_argument("--probe-share", type=float, default=0.4)
     for cmd in (live, example):
         cmd.add_argument(
             "--adaptive", action="store_true", help="adapt tool concurrency up to --workers"
@@ -70,7 +78,7 @@ def main(argv=None):
     stats.add_argument("trace", type=Path)
     args = cli.parse_args(argv)
     try:
-        if args.command == "learn":
+        if args.command in ("learn", "context"):
             if not 1 <= args.rounds <= 1000:
                 cli.error("choose 1 to 1000 rounds")
             if args.resume and args.resume.resolve() in {
@@ -79,7 +87,22 @@ def main(argv=None):
             }:
                 cli.error("use a separate output directory for resumed runs")
             state = json.loads(args.resume.read_text(encoding="utf-8")) if args.resume else None
-            traces, state = asyncio.run(learn_demo(args.priority, args.rounds, state))
+            opts = {}
+            if args.command == "context":
+                if args.transfer_from and not args.resume:
+                    cli.error("supply a snapshot with --resume to transfer evidence")
+                opts = dict(
+                    probe_share=args.probe_share,
+                    scope=args.scope,
+                    transfer_from=args.transfer_from,
+                )
+            traces, state = asyncio.run(learn_demo(args.priority, args.rounds, state, **opts))
+            if (
+                args.command == "context"
+                and args.transfer_from
+                and not any(t["team"]["learning"]["decision"]["priors"] for t in traces)
+            ):
+                print("No compatible prior was used. Decisions relied on target evidence.")
             trace = traces[-1]
             args.out.mkdir(parents=True, exist_ok=True)
             for name, value in (
