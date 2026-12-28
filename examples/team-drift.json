@@ -1,0 +1,549 @@
+{
+  "version": 1,
+  "title": "drift / warm",
+  "workers": 8,
+  "limits": {
+    "service": 6,
+    "cpu": 4
+  },
+  "tools": [
+    {
+      "name": "fetch0",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.2681,
+          "error": null,
+          "end": 26.9939,
+          "units": 4
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch1",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.2767,
+          "error": null,
+          "end": 26.9838,
+          "units": 4
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch2",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.2861,
+          "error": null,
+          "end": 57.2711,
+          "units": 4
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch3",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.2941,
+          "error": null,
+          "end": 118.3422,
+          "units": 4
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch4",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 27.3446,
+          "error": null,
+          "end": 86.9803,
+          "units": 4
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch5",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 27.3521,
+          "error": null,
+          "end": 150.3365,
+          "units": 4
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch6",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 57.7779,
+          "error": null,
+          "end": 197.8522,
+          "units": 4
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch7",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 87.1389,
+          "error": null,
+          "end": 197.9109,
+          "units": 6
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch8",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 87.1589,
+          "error": null,
+          "end": 275.3842,
+          "units": 6
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch9",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 87.1674,
+          "error": null,
+          "end": 306.5148,
+          "units": 6
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch10",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 118.5955,
+          "error": null,
+          "end": 337.0306,
+          "units": 6
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch11",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 150.7026,
+          "error": null,
+          "end": 383.3953,
+          "units": 6
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch12",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 198.3573,
+          "error": null,
+          "end": 383.3661,
+          "units": 6
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch13",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 198.4225,
+          "error": null,
+          "end": 414.8739,
+          "units": 6
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch14",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 383.5591,
+          "error": null,
+          "end": 414.8197,
+          "units": 3
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch15",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 383.5854,
+          "error": null,
+          "end": 445.8898,
+          "units": 3
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch16",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 415.2718,
+          "error": null,
+          "end": 445.8704,
+          "units": 3
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "fetch17",
+      "pool": "service",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 415.31,
+          "error": null,
+          "end": 493.221,
+          "units": 3
+        }
+      ],
+      "agent": "Fetch",
+      "status": "ok"
+    },
+    {
+      "name": "parse0",
+      "pool": "cpu",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.1932,
+          "error": null,
+          "end": 26.964,
+          "units": 4
+        }
+      ],
+      "agent": "Parse",
+      "status": "ok"
+    },
+    {
+      "name": "parse1",
+      "pool": "cpu",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.2364,
+          "error": null,
+          "end": 26.9733,
+          "units": 4
+        }
+      ],
+      "agent": "Parse",
+      "status": "ok"
+    },
+    {
+      "name": "parse2",
+      "pool": "cpu",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.2486,
+          "error": null,
+          "end": 26.9265,
+          "units": 4
+        }
+      ],
+      "agent": "Parse",
+      "status": "ok"
+    },
+    {
+      "name": "parse3",
+      "pool": "cpu",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.2594,
+          "error": null,
+          "end": 26.9527,
+          "units": 4
+        }
+      ],
+      "agent": "Parse",
+      "status": "ok"
+    },
+    {
+      "name": "parse4",
+      "pool": "cpu",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 27.2932,
+          "error": null,
+          "end": 57.2538,
+          "units": 4
+        }
+      ],
+      "agent": "Parse",
+      "status": "ok"
+    },
+    {
+      "name": "parse5",
+      "pool": "cpu",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 27.3187,
+          "error": null,
+          "end": 57.2598,
+          "units": 4
+        }
+      ],
+      "agent": "Parse",
+      "status": "ok"
+    },
+    {
+      "name": "parse6",
+      "pool": "cpu",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 27.3289,
+          "error": null,
+          "end": 57.265,
+          "units": 4
+        }
+      ],
+      "agent": "Parse",
+      "status": "ok"
+    },
+    {
+      "name": "parse7",
+      "pool": "cpu",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 27.3366,
+          "error": null,
+          "end": 57.2319,
+          "units": 4
+        }
+      ],
+      "agent": "Parse",
+      "status": "ok"
+    },
+    {
+      "name": "parse8",
+      "pool": "cpu",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 57.6027,
+          "error": null,
+          "end": 86.9752,
+          "units": 4
+        }
+      ],
+      "agent": "Parse",
+      "status": "ok"
+    },
+    {
+      "name": "parse9",
+      "pool": "cpu",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 57.6731,
+          "error": null,
+          "end": 86.963,
+          "units": 4
+        }
+      ],
+      "agent": "Parse",
+      "status": "ok"
+    },
+    {
+      "name": "parse10",
+      "pool": "cpu",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 57.7113,
+          "error": null,
+          "end": 86.9697,
+          "units": 4
+        }
+      ],
+      "agent": "Parse",
+      "status": "ok"
+    },
+    {
+      "name": "parse11",
+      "pool": "cpu",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 57.7437,
+          "error": null,
+          "end": 86.9458,
+          "units": 4
+        }
+      ],
+      "agent": "Parse",
+      "status": "ok"
+    },
+    {
+      "name": "join",
+      "pool": "cpu",
+      "needs": [
+        "fetch0",
+        "fetch1",
+        "fetch2",
+        "fetch3",
+        "fetch4",
+        "fetch5",
+        "fetch6",
+        "fetch7",
+        "fetch8",
+        "fetch9",
+        "fetch10",
+        "fetch11",
+        "fetch12",
+        "fetch13",
+        "fetch14",
+        "fetch15",
+        "fetch16",
+        "fetch17",
+        "parse0",
+        "parse1",
+        "parse2",
+        "parse3",
+        "parse4",
+        "parse5",
+        "parse6",
+        "parse7",
+        "parse8",
+        "parse9",
+        "parse10",
+        "parse11"
+      ],
+      "attempts": [
+        {
+          "start": 493.498,
+          "error": null,
+          "end": 524.0143,
+          "units": 1
+        }
+      ],
+      "agent": "Merge",
+      "status": "ok"
+    }
+  ],
+  "team": {
+    "scope": "drift",
+    "sources": 3,
+    "estimates_ms": {
+      "Fetch": 30.650600000000004,
+      "Parse": 30.736200000000004,
+      "Merge": 29.602400000000017
+    },
+    "windows": {
+      "cpu": {
+        "target_ms": 55,
+        "events": [
+          {
+            "at": 0,
+            "limit": 4,
+            "reason": "start"
+          }
+        ]
+      },
+      "service": {
+        "target_ms": 55,
+        "events": [
+          {
+            "at": 0,
+            "limit": 6,
+            "reason": "start"
+          },
+          {
+            "at": 275.3842,
+            "limit": 3,
+            "reason": "latency"
+          },
+          {
+            "at": 493.221,
+            "limit": 1,
+            "reason": "latency"
+          }
+        ]
+      }
+    },
+    "usage": {}
+  }
+}

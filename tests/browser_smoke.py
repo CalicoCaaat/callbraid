@@ -71,5 +71,28 @@ with sync_playwright() as pw:
     page.locator("#metric").select_option("tool_span_ms")
     assert page.locator("#bars .row").count() == 3
     assert "251.2" in page.locator("#bars .hot").inner_text()
+    page.goto(Path("out/team-live.html").resolve().as_uri())
+    assert "116 tokens" in page.locator("#history").inner_text()
+    page.locator(".row").last.click()
+    assert "Planner" in page.locator("#detail").inner_text()
+    page.locator("#lang").click()
+    page.screenshot(path="out/team-live-zh.png", full_page=True)
+    page.locator("#forecast").click()
+    assert not page.locator("#team").is_visible()
+    page.goto(Path("out/team-drift.html").resolve().as_uri())
+    assert page.locator("#pools > div").count() == 2
+    page.set_viewport_size({"width": 360, "height": 820})
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.goto(Path("out/team-comparison.html").resolve().as_uri())
+    page.locator("#lang").click()
+    assert page.locator("#bars .row").count() == 4
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.set_viewport_size({"width": 1180, "height": 820})
+    page.screenshot(path="out/teams-zh.png", full_page=True)
+    page.locator("#tabs button").last.click()
+    assert page.locator("#bars .row").count() == 2
+    assert "17.3%" in page.locator("#headline").inner_text()
+    page.locator("#metric").select_option("p95_ms")
+    assert "657.6" in page.locator("#bars .hot").inner_text()
     assert not errors, errors
     browser.close()

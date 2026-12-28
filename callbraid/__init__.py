@@ -6,10 +6,15 @@ from .batch import Batch, dispatch
 from .chat import ChatClient, ChatError
 from .core import Run, Tool, run
 from .report import analyze, render
+from .team import Predictive, Specialist, Task, run_team
 
 __all__ = [
     "Adaptive",
     "Overloaded",
+    "Predictive",
+    "Specialist",
+    "Task",
+    "run_team",
     "Batch",
     "ChatClient",
     "ChatError",

@@ -5,7 +5,21 @@
 [![CI](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml/badge.svg)](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml)
 [简体中文](README.zh-CN.md) · [Download offline demo](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [Trace format](docs/trace.md) · [MIT](LICENSE)
 
-## New in 0.3 · Adaptive concurrency
+## New in 0.4 · Schedule a team from past runs
+
+Three specialists count stock and holds. A planner receives just their totals and checks that 24 units are available. Run this example from a checkout with Python 3.11+ and no API key.
+
+```sh
+python -m callbraid team --out out/team
+python -m callbraid team --history out/team/trace.json --out out/warm
+python -m benchmarks.dashboard --teams
+```
+
+Open **out/warm/report.html** to inspect the handoffs and resource windows. A role can reserve an API slot and several memory units together. Each primary service adjusts its own concurrency. With compatible history, the scheduler also estimates role durations and starts the longest remaining dependency chains first. The budgets are logical units in one asyncio process.
+
+In four synthetic workloads the history-based runner beat v0.3 on three. When service capacity dropped from six to two, stale history cost 38.1% relative to a fresh v0.4 start. Omit history when resource conditions change. [Build your own team](docs/teams.md) · [Compare all trials](https://github.com/CalicoCaaat/callbraid/releases/download/v0.4.0/team-comparison.html) · [Method and raw data](benchmarks/TEAMS.md)
+
+## 0.3 · Adaptive concurrency
 
 Start small, probe higher limits and back off when tools slow down or signal overload. Fixed concurrency remains the default. The new policy also works with `run()`, `dispatch()` and `agent()`. A model session carries feedback across batches.
 

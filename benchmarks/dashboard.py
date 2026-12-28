@@ -20,7 +20,7 @@ def build(local, live):
                     "model_ms",
                     "repeat",
                 ):
-                    row[k] = float(raw[k]) if raw[k] else None
+                    row[k] = float(raw[k]) if raw.get(k) else None
                 rows.append(row)
     template = Path(__file__).with_name("dashboard.html").read_text(encoding="utf-8")
     return template.replace(
@@ -31,10 +31,17 @@ def build(local, live):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     base = Path(__file__).parent / "results"
-    p.add_argument("--local", type=Path, default=base / "local" / "runs.csv")
-    p.add_argument("--live", type=Path, default=base / "live" / "runs.csv")
-    p.add_argument("--output", type=Path, default=Path("out/comparison.html"))
+    p.add_argument(
+        "--teams", action="store_true", help="compare v0.3 with the v0.4 team runner"
+    )
+    p.add_argument("--local", type=Path)
+    p.add_argument("--live", type=Path)
+    p.add_argument("--output", type=Path)
     args = p.parse_args()
+    prefix = "team-" if args.teams else ""
+    args.local = args.local or base / (prefix + "local") / "runs.csv"
+    args.live = args.live or base / (prefix + "live") / "runs.csv"
+    args.output = args.output or Path("out") / (prefix + "comparison.html")
     if args.output.resolve() in (args.live.resolve(), args.local.resolve()):
         p.error("choose a new output path")
     html = build(args.local, args.live)

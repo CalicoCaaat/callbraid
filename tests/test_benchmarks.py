@@ -15,6 +15,36 @@ RESULTS = ROOT / "benchmarks" / "results"
 
 
 class BenchmarkTests(unittest.TestCase):
+    def test_team_results(self):
+        for group, scenarios, n, policies, calibrations in [
+            (
+                "team-local",
+                ["mixed", "pipeline", "weighted", "drift"],
+                5,
+                ["v03", "fixed", "cold", "warm"],
+                3,
+            ),
+            ("team-live", ["flash"], 3, ["v03", "warm"], 1),
+        ]:
+            with (RESULTS / group / "runs.csv").open(encoding="utf-8") as f:
+                rows = list(csv.DictReader(f))
+            expected = [(s, i, p) for s in scenarios for i in range(1, n + 1) for p in policies]
+            expected += [(s, 0, "train") for s in scenarios for _ in range(calibrations)]
+            self.assertCountEqual(
+                [(r["scenario"], int(r["repeat"]), r["policy"]) for r in rows], expected
+            )
+            for r in rows:
+                live = group == "team-live"
+                self.assertLessEqual(int(r["peak"]), 3 if live else 8)
+                self.assertEqual(int(r["requests"]), 4 if live else 0)
+                self.assertGreaterEqual(float(r["elapsed_ms"]), float(r["p95_ms"]))
+            trace = json.loads(
+                (
+                    ROOT / "examples" / ("team-live.json" if live else "team-drift.json")
+                ).read_text(encoding="utf-8")
+            )
+            self.assertEqual(analyze(trace)["team"]["sources"], calibrations)
+
     def test_recording_matches_csv(self):
         for kind, fixture, scenario, repeat in [
             ("local", "adaptive-trace.json", "shift", "1"),

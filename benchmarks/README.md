@@ -1,5 +1,7 @@
 # CallBraid 0.3 · Adaptive concurrency experiments
 
+For the newer team runner, see [v0.4 vs v0.3 with matched workloads](TEAMS.md).
+
 [Local data](results/local/runs.csv) · [Live data](results/live/runs.csv) · [Exploratory pilot](results/pilot/runs.csv) · [Offline dashboard](https://github.com/CalicoCaaat/callbraid/releases/download/v0.3.0/comparison.html)
 
 ## When to use it

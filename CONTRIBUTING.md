@@ -20,6 +20,9 @@ python -m callbraid demo
 python -m callbraid report examples/deepseek-trace.json -o out/recorded.html
 python -m callbraid report examples/adaptive-trace.json -o out/adaptive-report.html
 python -m benchmarks.dashboard
+python -m callbraid report examples/team-live.json -o out/team-live.html
+python -m callbraid report examples/team-drift.json -o out/team-drift.html
+python -m benchmarks.dashboard --teams
 python tests/browser_smoke.py
 ```
 

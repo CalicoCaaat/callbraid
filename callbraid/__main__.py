@@ -7,9 +7,11 @@ from pathlib import Path
 
 from .adaptive import Adaptive
 from .chat import ChatClient, ChatError
+from .crew_demo import inventory_run
 from .demo import demo
 from .live import inventory
 from .report import analyze, render
+from .team import Predictive
 
 
 def main(argv=None):
@@ -26,6 +28,19 @@ def main(argv=None):
     live.add_argument("--key-file", type=Path, help="UTF-8 key file outside the checkout")
     live.add_argument("--out", type=Path, default=Path("out/live"))
     live.add_argument("--workers", type=int, default=3)
+    team = commands.add_parser(
+        "team", help="run a four-specialist inventory handoff offline by default"
+    )
+    team.add_argument("--live", action="store_true", help="paid: four DeepSeek Flash requests")
+    team.add_argument("--key-file", type=Path, help="external UTF-8 key file for --live")
+    team.add_argument(
+        "--history",
+        type=Path,
+        action="append",
+        default=[],
+        help="earlier team trace (repeat oldest first)",
+    )
+    team.add_argument("--out", type=Path, default=Path("out/team"))
     for cmd in (live, example):
         cmd.add_argument(
             "--adaptive", action="store_true", help="adapt tool concurrency up to --workers"
@@ -39,7 +54,33 @@ def main(argv=None):
     stats.add_argument("trace", type=Path)
     args = cli.parse_args(argv)
     try:
-        if args.command in ("demo", "live"):
+        if args.command == "team":
+            if args.key_file and not args.live:
+                cli.error("--key-file requires --live")
+            files = {p.resolve() for p in args.history}
+            if args.key_file:
+                files.add(args.key_file.resolve())
+            if any(
+                (args.out / name).resolve() in files for name in ("trace.json", "report.html")
+            ):
+                cli.error("keep inputs separate from team output")
+            policy = Predictive(
+                history=[json.loads(p.read_text(encoding="utf-8")) for p in args.history[-3:]]
+            )
+            client = (
+                ChatClient.deepseek(key_file=args.key_file, max_tokens=64)
+                if args.live
+                else None
+            )
+            result = asyncio.run(inventory_run(client, policy=policy))
+            trace = result.trace
+            print(
+                f"Verified 4 specialists, available stock 24, history traces: {trace['team']['sources']}"
+            )
+            args.out.mkdir(parents=True, exist_ok=True)
+            (args.out / "trace.json").write_text(json.dumps(trace, indent=2), encoding="utf-8")
+            output = args.out / "report.html"
+        elif args.command in ("demo", "live"):
             if not args.adaptive and (args.start is not None or args.target_ms is not None):
                 cli.error("--start and --target-ms require --adaptive")
             policy = (
@@ -82,6 +123,7 @@ def main(argv=None):
                             "chain": result["chain"],
                             "model": result["model"],
                             "adaptive": result["adaptive"],
+                            "team": result["team"],
                             "replay_ms": {
                                 n: s["ms"] for n, s in enumerate(result["replay"], 1)
                             },

@@ -31,6 +31,11 @@ jobs:
       - run: callbraid demo --adaptive --workers 6 --start 2 --target-ms 200
       - run: callbraid report examples/adaptive-trace.json -o out/adaptive-report.html
       - run: python -m benchmarks.dashboard
+      - run: callbraid team --out out/team
+      - run: callbraid team --history out/team/trace.json --out out/warm
+      - run: callbraid report examples/team-live.json -o out/team-live.html
+      - run: callbraid report examples/team-drift.json -o out/team-drift.html
+      - run: python -m benchmarks.dashboard --teams
   style:
     runs-on: ubuntu-latest
     timeout-minutes: 5

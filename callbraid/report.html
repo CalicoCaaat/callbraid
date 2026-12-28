@@ -503,6 +503,36 @@
         outline: 2px solid var(--ink);
         z-index: 1;
       }
+      #team {
+        margin-bottom: 16px;
+        padding: 18px 22px;
+      }
+      #pools {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+        gap: 12px;
+        margin-top: 14px;
+      }
+      #pools div {
+        background: #f1f6f3;
+        padding: 13px 14px;
+        border-radius: 9px;
+        overflow-wrap: anywhere;
+      }
+      #pools b {
+        display: block;
+        color: #006c5c;
+        font: 600 14px/1.55 var(--mono);
+        margin-top: 6px;
+      }
+      #pools small {
+        display: block;
+        color: var(--mute);
+        margin-top: 4px;
+      }
+      #team .pair {
+        flex-wrap: wrap;
+      }
     </style>
   </head>
   <body>
@@ -540,6 +570,13 @@
       </div>
       <section class="usage" id="usage" hidden></section>
       <section class="metrics" id="metrics" aria-live="polite"></section>
+      <section id="team" class="panel" hidden>
+        <div class="pair">
+          <h2 data-t="Team resource windows|团队资源调度"></h2>
+          <span class="sub" id="history"></span>
+        </div>
+        <div id="pools"></div>
+      </section>
       <section class="panel" id="feedback" hidden>
         <div class="pair">
           <h2 data-t="Adaptive tool concurrency|自适应工具并发"></h2>
@@ -581,7 +618,7 @@
         <span
           data-t="Replay holds tool durations, retry outcomes and pool limits fixed. Real latency may vary.|模拟固定每次耗时、重试结果和资源池限制，实际延时可能不同。"
         ></span
-        ><span>CallBraid / v0.3</span>
+        ><span>CallBraid / v0.4</span>
       </footer>
     </main>
     <script id="trace" type="application/json">
@@ -658,6 +695,47 @@
         $("status").textContent =
           events.length - 1 + t(" changes · Select an event", " 次调整 · 点击事件查看原因");
       }
+      function showTeam() {
+        const info = data.team;
+        $("team").hidden = !info || sim;
+        if ($("team").hidden) return;
+        const uses = Object.values(info.usage);
+        const tokens = uses.some((x) => x.tokens == null) ? "—" : uses.reduce((v, x) => v + x.tokens, 0);
+        $("history").textContent =
+          info.agents.length +
+          t(" roles · ", " 个角色 · ") +
+          info.sources +
+          t(" prior traces", " 条历史轨迹") +
+          (uses.length
+            ? " · " +
+              uses.reduce((v, x) => v + x.requests, 0) +
+              t(" requests", " 次请求") +
+              " · " +
+              tokens +
+              " tokens"
+            : "");
+        $("pools").replaceChildren();
+        for (const [name, cap] of Object.entries(data.limits)) {
+          const card = make("div"),
+            series = Object.hasOwn(info.windows, name) ? info.windows[name] : null;
+          const line = make(
+            "b",
+            "",
+            series ? series.events.map((e) => e.limit).join(" → ") : t("Shared budget", "共享配额"),
+          );
+          if (series) line.title = series.events.map((e) => fmt(e.at) + " " + e.reason).join(" / ");
+          card.append(
+            make("strong", "", name),
+            line,
+            make(
+              "small",
+              "",
+              t("Hard cap ", "硬上限 ") + cap + (series?.target_ms ? " · " + fmt(series.target_ms) : ""),
+            ),
+          );
+          $("pools").append(card);
+        }
+      }
       function draw() {
         document.documentElement.lang = zh ? "zh-CN" : "en";
         $("lang").textContent = zh ? "English" : "中文";
@@ -676,6 +754,7 @@
           : t("Recorded timeline", "实测时间线");
         $("count").textContent = sim ? n : data.workers;
         showPolicy();
+        showTeam();
         const retries = data.tools.reduce((s, r) => s + Math.max(0, r.errors.length - 1), 0);
         const model = data.model;
         const turn = (name) => (model && Object.hasOwn(model.turns, name) ? model.turns[name] : null);
@@ -698,16 +777,21 @@
         }
         const metrics = [
           [sim ? t("Predicted time", "预计耗时") : t("Elapsed time", "实测耗时"), fmt(wall)],
-          data.adaptive && !sim
-            ? [t("Limit changes", "并发调整次数"), data.adaptive.events.length - 1]
-            : [
-                t("vs. 1 worker (est.)", "相对单并发（估算）"),
-                wall ? (serial / wall).toFixed(2) + "×" : "—",
-              ],
+          data.team && !sim
+            ? [t("Specialists", "智能体角色"), data.team.agents.length]
+            : data.adaptive && !sim
+              ? [t("Limit changes", "并发调整次数"), data.adaptive.events.length - 1]
+              : [
+                  t("vs. 1 worker (est.)", "相对单并发（估算）"),
+                  wall ? (serial / wall).toFixed(2) + "×" : "—",
+                ],
           [t("Dependency floor", "依赖耗时下界"), fmt(data.lower_ms)],
           model && !model.calls
             ? [t("Tool calls", "工具调用"), "0"]
-            : [t("Successful tools", "成功工具数"), ok + " / " + (model?.calls ?? total)],
+            : [
+                data.team ? t("Successful tasks", "成功任务数") : t("Successful tools", "成功工具数"),
+                ok + " / " + (model?.calls ?? total),
+              ],
         ];
         $("metrics").replaceChildren(
           ...metrics.map(([title, val]) => {
@@ -786,15 +870,20 @@
             return bar;
           }),
         );
-        $("hint").textContent = data.adaptive
+        $("hint").textContent = data.team
           ? t(
-              "Fixed-limit replay keeps recorded delays. Feedback is off.",
-              "固定并发回放沿用实测耗时，不重新计算反馈。",
+              "Replay uses static budgets and declaration order. Prediction is off.",
+              "回放使用静态配额和声明顺序，关闭历史预测。",
             )
-          : t(
-              "Estimated time by worker count. Move the slider to replay.",
-              "柱高表示预计耗时。拖动滑块模拟不同并发数。",
-            );
+          : data.adaptive
+            ? t(
+                "Fixed-limit replay keeps recorded delays. Feedback is off.",
+                "固定并发回放沿用实测耗时，不重新计算反馈。",
+              )
+            : t(
+                "Estimated time by worker count. Move the slider to replay.",
+                "柱高表示预计耗时。拖动滑块模拟不同并发数。",
+              );
         const r = data.tools[selected],
           spans = view.spans[selected];
         const detail = $("detail");
@@ -821,6 +910,24 @@
         if (turn(r.name)) {
           pair(t("Input tokens", "输入 token"), turn(r.name).prompt_tokens ?? "—");
           pair(t("Output tokens", "输出 token"), turn(r.name).completion_tokens ?? "—");
+        } else if (
+          r.agent ||
+          Object.keys(r.resources).length > 1 ||
+          (!r.pool && Object.keys(r.resources).length)
+        ) {
+          if (r.agent) {
+            pair(t("Specialist", "角色"), r.agent);
+            if (Object.hasOwn(data.team.estimates_ms, r.agent))
+              pair(t("Predicted time", "预计执行时间"), fmt(data.team.estimates_ms[r.agent]));
+            if (Object.hasOwn(data.team.usage, r.name))
+              pair("Tokens", data.team.usage[r.name].tokens ?? "—");
+          }
+          pair(
+            t("Reservations", "资源占用"),
+            Object.entries(r.resources)
+              .map(([k, v]) => k + " × " + v)
+              .join(", "),
+          );
         } else
           pair(t("Pool / limit", "资源池 / 上限"), r.pool ? r.pool + " / " + data.limits[r.pool] : "—");
         pair(t("Needs", "依赖"), r.needs.join(", ") || "—");

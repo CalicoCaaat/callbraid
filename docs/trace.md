@@ -24,7 +24,7 @@ Here the recorded duration is 29 ms. The longest dependency chain runs through a
 Since 0.3, an optional `adaptive` object records `target_ms` (positive number or null) and an ordered `events` array. Events have a relative millisecond `at`, a new integer `limit` and one of `start`, `healthy`, `latency` or `overload`. The first event is at zero. The limit controls new admissions only. In-flight calls can temporarily exceed a reduced limit while they drain. The global hard ceiling is still `workers`. The adaptive chart shows recorded decisions, including the final decision even if no further tasks were admitted. Fixed-limit replay intentionally disables feedback. It cannot predict different service times under a different load.
 
 * Labels are nonblank strings up to 160 characters. Names are unique. Each dependency must refer to a different node in a directed acyclic graph.
-* Global and named pool limits are positive integers. Each tool consumes one worker and optionally a slot in one named pool. A null pool uses only a worker.
+* Global and named pool limits are positive integers. Each tool consumes one worker, one slot in its optional primary pool, and any extra units in its optional `resources` map. Costs must be positive integers within the named hard limits. The primary pool cannot be repeated as an extra cost. Replay checks all budgets together.
 * Attempts occupy half-open intervals [start, end). No overlap beyond limits is allowed. A retry requires a failed attempt with a nonnegative retry_ms. A final attempt omits that field.
 * An error is a class name, or null on success. The final attempt determines status (ok or error). Any failed or skipped dependency forces status skipped and an empty attempts list.
 * The CLI rejects malformed traces before replay. Use trusted, reasonably sized files. This implementation scans the graph at each scheduling event and is intended for small agent plans.
@@ -38,3 +38,17 @@ Since 0.3, an optional `adaptive` object records `target_ms` (positive number or
 **Dependency floor** sums each node's busy time and mandatory backoff along the longest path through executed nodes. It ignores queueing and pool contention. A tie shows one longest path. For failed runs the floor describes only the work that actually ran.
 
 The report projects known fields into an offline page. Labels, pool names, exception types and topology remain visible. Inspect them before sharing. Do not distribute an unreviewed trace or arbitrary HTML.
+
+## Team traces in 0.4
+
+The optional `team` object extends version 1. Use a 0.4 or newer reader for weighted budgets and team runs. Each team row has an `agent` role label and a primary `pool`. Each attempt records `units`, the total occupancy of that primary pool after all admissions in that scheduler tick. This includes other active reservations and can exceed the cost of this particular task.
+
+| Field | Meaning |
+| --- | --- |
+| `scope` | Caller-defined workload and environment label |
+| `sources` | Count of prior traces with matching attempted work |
+| `estimates_ms` | Median successful duration for each matched role |
+| `windows` | Per-primary-pool target and time-stamped controller limits, empty under fixed scheduling |
+| `usage` | Request counts and token totals from returned sessions by task, with null for unknown token totals |
+
+Session answers, parent values, nested prompts and raw history stay out of the trace. Task, role and scope labels are public metadata. Recorded execution time begins after history processing. The [comparison runner](../benchmarks/TEAMS.md) measures a wider interval that includes processing history. What-if replay always uses static budgets and declaration order. It cannot reconstruct adaptive feedback or predicted priorities. See [team scheduling](teams.md) for matching rules and the weighted admission floor.

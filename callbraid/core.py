@@ -27,6 +27,7 @@ class Tool:
     retries: int = 0
     backoff: float = 0.1
     retry_on: tuple[type[Exception], ...] = (TimeoutError, ConnectionError)
+    resources: Mapping[str, int] = field(default_factory=dict)
 
 
 @dataclass
@@ -56,6 +57,20 @@ def _label(value):
         raise ValueError("expected a nonblank label of at most 160 characters")
 
 
+def _demand(row):
+    """Combine one optional primary slot with additional weighted reservations."""
+    extra = row.get("resources", {})
+    if not isinstance(extra, dict):
+        raise ValueError("resources must be a mapping")
+    demand = dict(extra)
+    if row["pool"] is not None:
+        _label(row["pool"])
+        if row["pool"] in demand:
+            raise ValueError("primary pool repeated in resources")
+        demand[row["pool"]] = 1
+    return demand
+
+
 def _validate(rows, workers, limits):
     _number(workers, "workers", integer=True, minimum=1)
     if not isinstance(limits, dict):
@@ -72,11 +87,13 @@ def _validate(rows, workers, limits):
         if name in names:
             raise ValueError(f"duplicate name: {name}")
         names.add(name)
-        pool = row["pool"]
-        if pool is not None:
+        for pool, cost in _demand(row).items():
             _label(pool)
+            _number(cost, "resource units", integer=True, minimum=1)
             if pool not in limits:
                 raise ValueError(f"missing limit for pool: {pool}")
+            if cost > limits[pool]:
+                raise ValueError(f"impossible demand for pool: {pool}")
         if not isinstance(row["needs"], list):
             raise ValueError("needs must be a list")
         for dep in row["needs"]:
@@ -104,6 +121,7 @@ class _Queue:
         self.limits = limits
         self.active = set()
         self.used = Counter()
+        self.demand = {r["name"]: _demand(r) for r in rows}
         self.done = {}
         self.after = {}
 
@@ -120,17 +138,17 @@ class _Queue:
                 continue
             if any(self.done.get(dep) != "ok" for dep in row["needs"]):
                 continue
-            pool = row["pool"]
-            if pool is not None and self.used[pool] >= self.limits[pool]:
+            demand = self.demand[name]
+            if any(self.used[k] + cost > self.limits[k] for k, cost in demand.items()):
                 continue
             self.after.pop(name, None)
             self.active.add(name)
-            self.used[pool] += 1
+            self.used.update(demand)
             yield name
 
     def finish(self, name, outcome, retry_at=None):
         self.active.remove(name)
-        self.used[self.rows[name]["pool"]] -= 1
+        self.used.subtract(self.demand[name])
         if retry_at is None:
             self.done[name] = outcome
         else:
@@ -147,6 +165,7 @@ async def run(
     limits: Mapping[str, int] | None = None,
     title: str = "Agent run",
     adaptive: Adaptive | None = None,
+    _plan=None,
 ) -> Run:
     """Execute a fixed DAG. All durations in the exported trace are milliseconds."""
     _label(title)
@@ -171,8 +190,13 @@ async def run(
             raise ValueError("retry_on requires a tuple of Exception classes")
         specs[tool.name] = tool
         rows.append(dict(name=tool.name, pool=tool.pool, needs=list(tool.needs), attempts=[]))
+        if not isinstance(tool.resources, Mapping):
+            raise ValueError("resources must be a mapping")
+        if tool.resources:
+            rows[-1]["resources"] = dict(tool.resources)
     order = _validate(rows, workers, limits)
-    queue = _Queue(rows, workers, limits, order)
+    scheduled = _plan.prepare(rows, order, limits) if _plan else rows
+    queue = _Queue(scheduled, workers, limits.copy(), order)
     values = {}
     origin = time.perf_counter()
     control = _controller(adaptive, workers, origin)
@@ -205,11 +229,15 @@ async def run(
             now = clock()
             if control:
                 queue.workers = control.limit
+            if _plan:
+                _plan.configure(queue)
             admitted = list(queue.admit(now))
             ticket = None
             if control:
                 ticket = (control.epoch, control.limit, len(queue.active) == control.limit)
             for name in admitted:
+                if _plan:
+                    ticket = _plan.ticket(queue, name)
                 pending[asyncio.create_task(invoke(name))] = (name, ticket)
             delay = max(0, (queue.wake(now) - clock()) / 1000)
             if not pending:
@@ -226,7 +254,7 @@ async def run(
             for task in completed:
                 name, ticket = pending.pop(task)
                 attempt, signal = task.result()
-                if control:
+                if control or _plan:
                     samples.append(
                         (
                             attempt["end"],
@@ -243,11 +271,17 @@ async def run(
                 queue.finish(name, "error" if attempt["error"] else "ok", retry_at)
             if samples:
                 samples.sort()
-                at = (origin - control.origin) * 1000 + samples[-1][0]
-                control.observe(
-                    at,
-                    [(ticket, duration, signal) for _, _, ticket, duration, signal in samples],
-                )
+                if _plan:
+                    _plan.observe(samples)
+                else:
+                    at = (origin - control.origin) * 1000 + samples[-1][0]
+                    control.observe(
+                        at,
+                        [
+                            (ticket, duration, signal)
+                            for _, _, ticket, duration, signal in samples
+                        ],
+                    )
     finally:
         for task in pending:
             task.cancel()

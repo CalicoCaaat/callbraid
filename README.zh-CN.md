@@ -4,6 +4,24 @@
 
 [English](README.md) · [下载交互式演示](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [追踪格式与算法](docs/trace.md) · [MIT 许可证](LICENSE)
 
+## v0.4 多智能体协同与预测式调度
+
+先让三个智能体分别核算两个仓库的库存和预留量，再由第四个智能体汇总，验证可用库存为 24。在源码目录用 Python 3.11 或更高版本执行以下命令，默认离线，无需密钥。
+
+```sh
+python -m callbraid team --out out/team
+python -m callbraid team --history out/team/trace.json --out out/warm
+python -m benchmarks.dashboard --teams
+```
+
+打开 **out/warm/report.html** 查看每个角色的预计耗时、交接关系和并发调整。任务可以同时申请服务名额和多份内存配额，全部满足后才启动。各服务独立调整并发，提供历史记录后，调度器还会优先启动预计耗时最长的依赖链。配额由单进程统一管理，实际设备分配由调用方负责。
+
+![混合负载下四种调度策略的对比](docs/team-zh.png)
+
+4 个本地模拟场景中，预测模式有 3 个比 v0.3 快。服务容量从 6 降至 2 时，沿用旧历史比 v0.4 冷启动慢 38.1%。更换服务或调整配额后，建议先去掉 `--history` 重新采样。真实 DeepSeek 实验每版各 3 轮，总耗时中位数降低 17.3%，单任务 P95 却升高了。校准开销单独列出。
+
+[下载交互式对比看板](https://github.com/CalicoCaaat/callbraid/releases/download/v0.4.0/team-comparison.html) · [查看团队接口示例](docs/teams.md) · [实验设计和原始数据](benchmarks/TEAMS.md)
+
 ## v0.3 自适应并发调度
 
 ![容量变化场景下的并发调整记录](docs/adaptive-zh.png)

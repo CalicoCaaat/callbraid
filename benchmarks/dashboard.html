@@ -212,8 +212,10 @@
     </script>
     <script>
       const rows = JSON.parse(document.getElementById("input").textContent);
+      const team = rows.some((r) => r.policy === "v03");
+      if (team) document.querySelector("header small").textContent = "v0.4 / TEAM BENCHMARKS";
       let lang = 0,
-        scene = "shift",
+        scene = team ? "mixed" : "shift",
         metric = "elapsed_ms";
       const t = (a, b) => (lang ? b : a);
       const $ = (id) => document.getElementById(id);
@@ -231,24 +233,47 @@
       }
       function draw() {
         const live = scene === "deepseek";
-        const scenes = {
-          open: t("Open", "容量充足"),
-          limited: t("Limited", "稳定限容"),
-          shift: t("Capacity shift", "容量变化"),
-          deepseek: t("DeepSeek live", "DeepSeek 实测"),
-        };
-        const measures = {
-          elapsed_ms: t("End-to-end time", "端到端耗时"),
-          p95_ms: t("Tool P95", "工具 P95"),
-          ...(live
-            ? { model_ms: t("Model time", "模型请求耗时"), tool_span_ms: t("Tool phase", "工具阶段耗时") }
-            : { over_capacity: t("Over-capacity calls", "超容量调用次数") }),
-        };
-        const scenario = rows.filter((r) => r.scenario === scene);
-        const policies = [...new Set(scenario.map((r) => r.policy))].sort(
-          (a, b) => (+a || 99) - (+b || 99),
-        );
-        const name = (p) => (p === "adaptive" ? t("Adaptive", "自适应") : t("Fixed ", "固定 ") + p);
+        const scenes = team
+          ? {
+              mixed: t("Mixed services", "混合服务"),
+              pipeline: t("Deep pipeline", "长依赖链"),
+              weighted: t("Shared memory", "共享内存配额"),
+              drift: t("Stale history", "历史失效"),
+              flash: t("DeepSeek live", "DeepSeek 实测"),
+            }
+          : {
+              open: t("Open", "容量充足"),
+              limited: t("Limited", "稳定限容"),
+              shift: t("Capacity shift", "容量变化"),
+              deepseek: t("DeepSeek live", "DeepSeek 实测"),
+            };
+        const measures = team
+          ? { elapsed_ms: t("End-to-end time", "端到端耗时"), p95_ms: t("Task P95", "任务 P95") }
+          : {
+              elapsed_ms: t("End-to-end time", "端到端耗时"),
+              p95_ms: t("Tool P95", "工具 P95"),
+              ...(live
+                ? {
+                    model_ms: t("Model time", "模型请求耗时"),
+                    tool_span_ms: t("Tool phase", "工具阶段耗时"),
+                  }
+                : { over_capacity: t("Over-capacity calls", "超容量调用次数") }),
+            };
+        const scenario = rows.filter((r) => r.scenario === scene && r.policy !== "train");
+        const policies = team
+          ? ["v03", "fixed", "cold", "warm"].filter((k) => scenario.some((r) => r.policy === k))
+          : [...new Set(scenario.map((r) => r.policy))].sort((a, b) => (+a || 99) - (+b || 99));
+        const name = (p) =>
+          team
+            ? {
+                v03: t("0.3 Global", "0.3 全局"),
+                fixed: t("0.4 Fixed", "0.4 固定"),
+                cold: t("0.4 Cold", "0.4 冷启动"),
+                warm: t("0.4 Warm", "0.4 预测"),
+              }[p]
+            : p === "adaptive"
+              ? t("Adaptive", "自适应")
+              : t("Fixed ", "固定 ") + p;
         const samples = (p) =>
           scenario
             .filter((r) => r.policy === p)
@@ -259,6 +284,11 @@
         $("lang").textContent = t("中文", "English");
         document.documentElement.lang = t("en", "zh-CN");
         $("title").textContent = t("Where does adaptive concurrency help?", "自适应并发在哪些场景更快？");
+        if (team)
+          $("title").textContent = t(
+            "When does history improve scheduling?",
+            "历史轨迹能让团队协作更快吗？",
+          );
         $("tabs").replaceChildren();
         for (const [key, value] of Object.entries(scenes)) {
           const b = add($("tabs"), "button", "", value);
@@ -286,19 +316,53 @@
               " · 自适应初始值 2，上限 8，延迟目标 50 ms。",
             );
         const best = policies.filter((p) => p !== "adaptive").sort((a, b) => med(a) - med(b))[0];
-        $("headline").textContent =
-          t("Adaptive ", "自适应 ") +
-          fmt(med("adaptive")) +
-          t("   ·   Best fixed setting ", "   ·   最优固定并发 ") +
-          best +
-          " (" +
-          fmt(med(best)) +
-          ")";
+        if (team) {
+          $("intro").textContent = {
+            mixed: t(
+              "Two services share eight workers. Fetch slows above three concurrent calls.",
+              "两个服务共享 8 个工作位，读取服务超过 3 并发就会变慢。",
+            ),
+            pipeline: t(
+              "Seven dependent reviews compete with 30 independent jobs.",
+              "7 个串行审查步骤与 30 个独立任务竞争资源。",
+            ),
+            weighted: t(
+              "Five shared memory units. Fetch uses two, parsing uses one.",
+              "总内存配额为 5 个单位，每次读取占 2 个，解析占 1 个。",
+            ),
+            drift: t(
+              "The service handled six concurrent calls during calibration, then only two.",
+              "预热时服务支持 6 并发，测试时可用容量降至 2。",
+            ),
+            flash: t(
+              "Four real model calls per run. Three specialists hand off to one planner.",
+              "每轮 4 次真实模型请求。三个独立角色将结果交给汇总智能体。",
+            ),
+          }[scene];
+          const pct = (1 - med("warm") / med("v03")) * 100;
+          $("headline").textContent =
+            t("Warm vs v0.3 · ", "历史预测相对 v0.3 · ") +
+            fmt(med("v03")) +
+            " → " +
+            fmt(med("warm")) +
+            " · " +
+            (pct >= 0 ? t("down ", "降低 ") : t("up ", "增加 ")) +
+            Math.abs(pct).toFixed(1) +
+            "%";
+        } else
+          $("headline").textContent =
+            t("Adaptive ", "自适应 ") +
+            fmt(med("adaptive")) +
+            t("   ·   Best fixed setting ", "   ·   最优固定并发 ") +
+            best +
+            " (" +
+            fmt(med(best)) +
+            ")";
         $("bars").replaceChildren();
         $("values").replaceChildren();
         const scale = Math.max(1, ...scenario.map((r) => r[metric])) * 1.03;
         for (const p of policies) {
-          const row = add($("bars"), "div", "row" + (p === "adaptive" ? " hot" : ""));
+          const row = add($("bars"), "div", "row" + (p === "adaptive" || p === "warm" ? " hot" : ""));
           add(row, "span", "", name(p));
           const rail = add(row, "div", "rail");
           add(rail, "div", "fill").style.width = (100 * med(p)) / scale + "%";
@@ -315,18 +379,34 @@
             "Bar = median · Dots = individual runs · Lower is better · ",
             "柱长为中位数，圆点为每次实测值。越低越好。每组 ",
           ) +
-          samples("adaptive").length +
+          samples(team ? "warm" : "adaptive").length +
           t(" trials per policy.", " 次。");
         $("raw").textContent = t("Show each trial in run order", "查看每次实验的数值");
-        $("footer").textContent = live
-          ? t(
-              "Model latency varies. Three trials per policy cannot isolate a causal effect on total time.",
-              "模型响应时间有波动。每组仅三次，无法将总耗时差异完全归因于调度策略。",
-            )
-          : t(
-              "Synthetic congestion adds 55 ms per excess in-flight call at admission. Local results are machine-dependent.",
-              "模拟服务在调用开始时，每超出容量一个并发位增加 55 ms 延迟。结果受本机计时精度影响。",
-            );
+        $("footer").textContent =
+          live || scene === "flash"
+            ? t(
+                "Model latency varies. Three trials per policy cannot isolate a causal effect on total time.",
+                "模型响应时间有波动。每组仅三次，无法将总耗时差异完全归因于调度策略。",
+              )
+            : t(
+                "Synthetic congestion adds 55 ms per excess in-flight call at admission. Local results are machine-dependent.",
+                "模拟服务在调用开始时，每超出容量一个并发位增加 55 ms 延迟。结果受本机计时精度影响。",
+              );
+        if (team) {
+          const prep = rows
+            .filter((r) => r.scenario === scene && r.policy === "train")
+            .reduce((s, r) => s + r.elapsed_ms, 0);
+          $("footer").textContent =
+            t("Excluded calibration time ", "另计校准耗时 ") +
+            fmt(prep) +
+            " · " +
+            (scene === "flash"
+              ? $("footer").textContent
+              : t(
+                  "Local synthetic trials. Timed runs include history processing.",
+                  "本地模拟负载。正式计时包含处理历史记录的开销。",
+                ));
+        }
       }
       $("lang").onclick = () => {
         lang = 1 - lang;

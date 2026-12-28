@@ -7,7 +7,7 @@ import json
 from collections import Counter
 from importlib.resources import files
 
-from .core import _label, _number, _Queue, _validate
+from .core import _demand, _label, _number, _Queue, _validate
 
 
 def _check(trace):
@@ -58,13 +58,15 @@ def _check(trace):
     for row in rows:
         for a in row["attempts"]:
             if a["end"] > a["start"]:
-                events.extend([(a["start"], 1, row["pool"]), (a["end"], -1, row["pool"])])
+                demand = _demand(row)
+                events.extend([(a["start"], 1, demand), (a["end"], -1, demand)])
     active = 0
     used = Counter()
-    for _, delta, pool in sorted(events, key=lambda event: event[:2]):
+    for _, delta, demand in sorted(events, key=lambda event: event[:2]):
         active += delta
-        used[pool] += delta
-        if active > trace["workers"] or (pool and used[pool] > trace["limits"][pool]):
+        for pool, cost in demand.items():
+            used[pool] += delta * cost
+        if active > trace["workers"] or any(used[k] > trace["limits"][k] for k in demand):
             raise ValueError("recorded concurrency exceeds a declared limit")
     return order
 
@@ -166,13 +168,70 @@ def _feedback(trace, wall):
     return dict(target_ms=target, events=clean)
 
 
-def analyze(trace: dict) -> dict:
-    """Return measured spans, the dependency lower bound and 1–16 worker forecasts."""
+def _team_stats(trace, wall):
+    if "team" not in trace:
+        return None
+    team = trace["team"]
+    _label(team["scope"])
+    _number(team["sources"], "history count", integer=True)
+    names = set()
+    pools = set()
+    roles = set()
+    for row in trace["tools"]:
+        _label(row["agent"])
+        _label(row["pool"])
+        names.add(row["name"])
+        roles.add(row["agent"])
+        pools.add(row["pool"])
+        for a in row["attempts"]:
+            _number(a["units"], "admitted units", integer=True, minimum=1)
+            if a["units"] > trace["limits"][row["pool"]]:
+                raise ValueError("team occupancy exceeds capacity")
+    estimates = {}
+    for role, value in team["estimates_ms"].items():
+        if role not in roles:
+            raise ValueError("unknown specialist estimate")
+        _number(value, "duration estimate")
+        estimates[role] = value
+    windows = {}
+    for pool, window in team["windows"].items():
+        if pool not in pools:
+            raise ValueError("unknown resource window")
+        windows[pool] = _feedback({"workers": trace["limits"][pool], "adaptive": window}, wall)
+    usage = {}
+    for name, value in team["usage"].items():
+        if name not in names:
+            raise ValueError("unknown session")
+        _number(value["requests"], "requests", integer=True)
+        if value["tokens"] is not None:
+            _number(value["tokens"], "tokens", integer=True)
+        usage[name] = dict(requests=value["requests"], tokens=value["tokens"])
+    return dict(
+        scope=team["scope"],
+        sources=team["sources"],
+        windows=windows,
+        usage=usage,
+        estimates_ms=estimates,
+        agents=sorted(roles),
+    )
+
+
+def _inspect(trace):
+    """Validate a trace without running counterfactual simulations."""
     try:
         order = _check(trace)
         model = _model_stats(trace, {r["name"]: r for r in trace["tools"]})
+        wall = max(a["end"] for r in trace["tools"] for a in r["attempts"])
+        adaptive = _feedback(trace, wall)
+        team = _team_stats(trace, wall)
     except (TypeError, KeyError, OverflowError, AttributeError) as exc:
         raise ValueError(f"malformed trace: {exc}") from None
+    return order, model, wall, adaptive, team
+
+
+def analyze(trace: dict) -> dict:
+    """Return measured spans, the dependency lower bound and 1–16 worker forecasts."""
+    order, model, wall, adaptive, team = _inspect(trace)
     rows = trace["tools"]
     lookup = {r["name"]: r for r in rows}
     score, prev = {}, {}
@@ -189,17 +248,13 @@ def analyze(trace: dict) -> dict:
         path.append(tip)
         tip = prev[tip]
     spans = [[[a["start"], a["end"]] for a in r["attempts"]] for r in rows]
-    wall = max(span[1] for group in spans for span in group)
-    try:
-        adaptive = _feedback(trace, wall)
-    except (TypeError, KeyError, OverflowError) as exc:
-        raise ValueError(f"malformed adaptive history: {exc}") from None
     return dict(
         measured={"ms": wall, "spans": spans},
         chain=path[::-1],
         lower_ms=max(score.values()),
         model=model,
         adaptive=adaptive,
+        team=team,
         replay=[_replay(trace, order, n) for n in range(1, min(16, len(rows)) + 1)],
     )
 
@@ -212,6 +267,8 @@ def render(trace: dict) -> str:
             name=r["name"],
             needs=r["needs"],
             pool=r["pool"],
+            resources=_demand(r),
+            agent=r["agent"] if stats["team"] else None,
             status=r["status"],
             errors=[a["error"] for a in r["attempts"]],
             delays=[a.get("retry_ms", 0) for a in r["attempts"]],

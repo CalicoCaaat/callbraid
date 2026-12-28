@@ -1,0 +1,8 @@
+scenario,repeat,slot,policy,elapsed_ms,p95_ms,peak,tasks,requests,tokens
+flash,0,1,train,1211.8,680.943,3,4,4,116
+flash,1,1,v03,1393.808,593.262,2,4,4,116
+flash,1,2,warm,952.875,486.475,3,4,4,116
+flash,2,1,warm,1152.194,657.633,3,4,4,116
+flash,2,2,v03,1389.64,519.86,2,4,4,116
+flash,3,1,v03,1507.553,646.907,2,4,4,116
+flash,3,2,warm,1401.898,845.791,3,4,4,116

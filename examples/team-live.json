@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "title": "flash / warm",
+  "workers": 3,
+  "limits": {
+    "flash": 3
+  },
+  "tools": [
+    {
+      "name": "North",
+      "pool": "flash",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.1521,
+          "error": null,
+          "end": 480.8417,
+          "units": 3
+        }
+      ],
+      "agent": "North",
+      "status": "ok"
+    },
+    {
+      "name": "South",
+      "pool": "flash",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.0639,
+          "error": null,
+          "end": 486.5392,
+          "units": 3
+        }
+      ],
+      "agent": "South",
+      "status": "ok"
+    },
+    {
+      "name": "Holds",
+      "pool": "flash",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.1883,
+          "error": null,
+          "end": 472.8537,
+          "units": 3
+        }
+      ],
+      "agent": "Holds",
+      "status": "ok"
+    },
+    {
+      "name": "Planner",
+      "pool": "flash",
+      "needs": [
+        "North",
+        "South",
+        "Holds"
+      ],
+      "attempts": [
+        {
+          "start": 486.6956,
+          "error": null,
+          "end": 952.4537,
+          "units": 1
+        }
+      ],
+      "agent": "Planner",
+      "status": "ok"
+    }
+  ],
+  "team": {
+    "scope": "stock-flash",
+    "sources": 1,
+    "estimates_ms": {
+      "North": 642.7388,
+      "South": 680.9429,
+      "Holds": 476.09369999999996,
+      "Planner": 517.9486
+    },
+    "windows": {
+      "flash": {
+        "target_ms": null,
+        "events": [
+          {
+            "at": 0,
+            "limit": 3,
+            "reason": "start"
+          }
+        ]
+      }
+    },
+    "usage": {
+      "Holds": {
+        "requests": 1,
+        "tokens": 29
+      },
+      "North": {
+        "requests": 1,
+        "tokens": 28
+      },
+      "South": {
+        "requests": 1,
+        "tokens": 28
+      },
+      "Planner": {
+        "requests": 1,
+        "tokens": 31
+      }
+    }
+  }
+}
