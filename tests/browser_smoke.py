@@ -178,5 +178,21 @@ with sync_playwright() as pw:
     for width in (768, 390, 320):
         page.set_viewport_size({"width": width, "height": 820})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.set_viewport_size({"width": 1200, "height": 940})
+    page.goto(Path("out/risk-live.html").resolve().as_uri())
+    page.locator("#lang").click()
+    assert "调度前风险" in page.locator("#learning").inner_text()
+    page.goto(Path("out/risk-comparison.html").resolve().as_uri())
+    assert "-4.54" in page.locator("#plot").inner_text()
+    page.locator("#lang").click()
+    assert "去时序差分" in page.locator("#plot").inner_text()
+    page.screenshot(path="out/risk-zh.png", full_page=True)
+    page.locator("#scene").select_option("live")
+    page.locator("#metric").select_option("quality")
+    page.locator("#mode").select_option("mean")
+    assert page.locator(".row").count() == 2
+    for width in (768, 390, 320):
+        page.set_viewport_size({"width": width, "height": 820})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     browser.close()

@@ -5,7 +5,20 @@
 [![CI](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml/badge.svg)](https://github.com/CalicoCaaat/callbraid/actions/workflows/ci.yml)
 [简体中文](README.zh-CN.md) · [Download offline demo](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [Trace format](docs/trace.md) · [MIT](LICENSE)
 
-## New in 0.8 · Schedule a team within a token budget
+## New in 0.9 · Learn under cost, error and tail-latency constraints
+
+The scheduler learns from consecutive team decisions, adapts its spending penalty, and checks alternatives against Bayesian error estimates and empirical CVaR. A collection budget accounts for randomized history before online work starts.
+
+```sh
+python -m callbraid risk --rounds 10 --target 1000 --tail-ms 110
+python -m benchmarks.risk_stats
+```
+
+Both commands run offline from the checkout. Inspect **out/risk/report.html** and **out/risk-comparison.html**. Against a budget-matched v0.8, the slowest 10% of simulated graphs averaged 4.54 ms less, while the overall mean rose 1.47 ms. Reward gains were inconclusive. Both versions chose the same action on 118 of 120 live pairs. On short streams, replaying common DeepSeek outcomes erased the difference.
+
+[Algorithm and operating limits](docs/risk.md) · [Study and raw data](benchmarks/RISK.md) · [Bilingual viewer](https://github.com/CalicoCaaat/callbraid/releases/download/v0.9.0/risk-comparison.html)
+
+## 0.8 · Schedule a team within a token budget
 
 Set a total allowance for a stream of graphs. CallBraid reserves enough to run the baseline for every remaining graph and adjusts a price after each run. Use randomized history to estimate fixed policies with IPS, SNIPS and doubly robust evaluation. These estimates can initialize the scheduler.
 

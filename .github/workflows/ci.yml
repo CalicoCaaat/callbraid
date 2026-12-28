@@ -53,6 +53,9 @@ jobs:
       - run: callbraid budget --rounds 4
       - run: callbraid report examples/budget-live.json -o out/budget-live.html
       - run: python -m benchmarks.budget_stats
+      - run: callbraid risk --rounds 5
+      - run: callbraid report examples/risk-live.json -o out/risk-live.html
+      - run: python -m benchmarks.risk_stats
   style:
     runs-on: ubuntu-latest
     timeout-minutes: 5

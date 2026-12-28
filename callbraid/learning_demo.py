@@ -131,18 +131,20 @@ async def learn_demo(
     return prior, optimizer.snapshot()
 
 
-async def budget_demo(rounds, target):
+async def budget_demo(rounds, target, *, tail_ms=None):
     from dataclasses import replace
 
     import callbraid as cb
 
-    scheduler = cb.BudgetedScheduler(
+    cls = cb.BudgetedScheduler if tail_ms is None else cb.RiskScheduler
+    scheduler = cls(
         [Profile("economy"), Profile("quick", routes={v: k for k, v in ROUTES.items()})],
         target=target,
         horizon=rounds,
         bounds={"economy": 240, "quick": 1920},
         objective=Objective(*PRIORITIES["speed"], wall_ms=100, p95_ms=40, cost_target=1000),
         metered=METERED,
+        **({} if tail_ms is None else dict(risk=cb.RiskPolicy(tail_ms=tail_ms))),
     )
     traces = []
     for step in range(rounds):
@@ -160,6 +162,11 @@ async def budget_demo(rounds, target):
         )
         item = run.trace["team"]["learning"]
         ledger = item["budget"]
+        if tail_ms is not None:
+            risk = item["risk"]
+            print(
+                f"{risk['band']} | step {risk['step']:.3f} | alerts {', '.join(risk['alerts']) or '-'}"
+            )
         print(
             f"{step + 1:3} {item['profile']:8} spent {ledger['spent']}  remaining {ledger['remaining']}  held {ledger['held']}  price {ledger['next_price']:.3f}"
         )

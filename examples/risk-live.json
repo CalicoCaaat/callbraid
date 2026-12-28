@@ -1,0 +1,192 @@
+{
+  "version": 1,
+  "title": "Record validation / DeepSeek Flash",
+  "workers": 2,
+  "limits": {
+    "brief": 1,
+    "detail": 2,
+    "merge": 1
+  },
+  "tools": [
+    {
+      "name": "left",
+      "pool": "detail",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.0436,
+          "error": null,
+          "end": 1013.6576,
+          "units": 2
+        }
+      ],
+      "agent": "detail",
+      "status": "ok"
+    },
+    {
+      "name": "right",
+      "pool": "detail",
+      "needs": [],
+      "attempts": [
+        {
+          "start": 0.1143,
+          "error": null,
+          "end": 490.6363,
+          "units": 2
+        }
+      ],
+      "agent": "detail",
+      "status": "ok"
+    },
+    {
+      "name": "join",
+      "pool": "merge",
+      "needs": [
+        "left",
+        "right"
+      ],
+      "attempts": [
+        {
+          "start": 1013.7591,
+          "error": null,
+          "end": 1013.7718,
+          "units": 1
+        }
+      ],
+      "agent": "merge",
+      "status": "ok"
+    }
+  ],
+  "team": {
+    "scope": "records",
+    "sources": 0,
+    "estimates_ms": {},
+    "windows": {
+      "detail": {
+        "target_ms": null,
+        "events": [
+          {
+            "at": 0,
+            "limit": 2,
+            "reason": "start"
+          }
+        ]
+      },
+      "merge": {
+        "target_ms": null,
+        "events": [
+          {
+            "at": 0,
+            "limit": 1,
+            "reason": "start"
+          }
+        ]
+      }
+    },
+    "usage": {
+      "right": {
+        "requests": 1,
+        "tokens": 75
+      },
+      "left": {
+        "requests": 1,
+        "tokens": 73
+      }
+    },
+    "recorded_at": 1798467645.6827757,
+    "learning": {
+      "profile": "parallel",
+      "reason": "exploit",
+      "round": 10,
+      "decision": {
+        "bucket": "short-quiet",
+        "gate": "open",
+        "blocked": [],
+        "front": [
+          "compact",
+          "parallel"
+        ],
+        "priors": [],
+        "points": {
+          "compact": [
+            1174.7620652363546,
+            638.9542159596433,
+            37.53870494017586,
+            0.499635902193786
+          ],
+          "parallel": [
+            675.2998493045214,
+            674.5605344197389,
+            144.63304870167434,
+            0.9238947986942412
+          ]
+        },
+        "pareto": true,
+        "probes": 1,
+        "breach": false,
+        "rejected": false
+      },
+      "budget": {
+        "excluded": [],
+        "offline": [
+          "compact",
+          "parallel"
+        ],
+        "target": 117,
+        "price": 0.004394709756897333,
+        "reserve": true,
+        "held": 0,
+        "spent": 1034,
+        "remaining": 136,
+        "completed": 10,
+        "horizon": 10,
+        "bound": 240,
+        "next_price": 0.022524234475766163
+      },
+      "risk": {
+        "band": "high",
+        "stats": {
+          "compact": {
+            "n": 4,
+            "posterior": 0.3982769199812818,
+            "cvar": 1400.3673999977764
+          },
+          "parallel": {
+            "n": 5,
+            "posterior": 0.10276966953088432,
+            "cvar": 733.3713000116404
+          }
+        },
+        "alerts": [],
+        "blocked": [],
+        "history": 144.33333333333334,
+        "gross": 1320,
+        "tail_ms": 1800,
+        "alpha": 0.9,
+        "adaptive": true,
+        "all_in": 1178.3333333333333,
+        "step": 0.06842433522927915
+      },
+      "workers": 2,
+      "objective": {
+        "wall": 0.65,
+        "tail": 0.2,
+        "cost": 0.1,
+        "utilization": 0.05,
+        "wall_ms": 1800,
+        "p95_ms": 1000,
+        "cost_target": 94,
+        "per_token": 1,
+        "per_request": 0
+      },
+      "wall_ms": 1014.1871999949217,
+      "p95_ms": 1013.614,
+      "utilization": 0.7415537782411037,
+      "tokens": 148,
+      "requests": 2,
+      "cost": 148,
+      "status": "ok",
+      "reward": 0.5909951603074929
+    }
+  }
+}

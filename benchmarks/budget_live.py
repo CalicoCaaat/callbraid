@@ -44,8 +44,9 @@ def questions(i):
     ]
 
 
-async def run(lib, client, scheduler, i, fixed=None):
-    tasks = {name: questions(i)[(i + j) % 3] for j, name in enumerate(("left", "right"))}
+async def run(lib, client, scheduler, i, fixed=None, *, tasks=None):
+    if tasks is None:
+        tasks = {name: questions(i)[(i + j) % 3] for j, name in enumerate(("left", "right"))}
 
     def bind(role):
         async def handler(name, values):
@@ -59,7 +60,38 @@ async def run(lib, client, scheduler, i, fixed=None):
                     "Do not include labels, extra punctuation, markdown, units, or explanations. "
                     "Your output is parsed by a strict downstream validator.\n" + prompt
                 )
-            return await lib.agent(prompt, model=client, tools=[], handlers={}, max_requests=1)
+            response = None
+
+            async def observe(messages, tools):
+                nonlocal response
+                response = await client(messages, tools)
+                return response
+
+            try:
+                return await lib.agent(
+                    prompt, model=observe, tools=[], handlers={}, max_requests=1
+                )
+            except lib.ChatError:
+                # A provider can bill truncated output. Preserve counters as a failed session.
+                if (
+                    response
+                    and response.get("choices")
+                    and response["choices"][0].get("finish_reason") == "length"
+                ):
+                    usage = response.get("usage") or {}
+                    return lib.Session(
+                        None,
+                        {
+                            "turns": [
+                                {
+                                    k: usage.get(k)
+                                    for k in ("prompt_tokens", "completion_tokens")
+                                }
+                            ]
+                        },
+                        "length",
+                    )
+                raise
 
         return lib.Specialist(role, handler, role)
 

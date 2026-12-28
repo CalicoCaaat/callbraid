@@ -94,7 +94,7 @@ class ChatClient:
                 {
                     "Authorization": f"Bearer {self._key}",
                     "Content-Type": "application/json",
-                    "User-Agent": "CallBraid/0.8",
+                    "User-Agent": "CallBraid/0.9",
                 },
             )
             response = conn.getresponse()

@@ -4,6 +4,21 @@
 
 [English](README.md) · [下载交互式演示](https://github.com/CalicoCaaat/callbraid/releases/latest/download/callbraid-demo.html) · [追踪格式与算法](docs/trace.md) · [MIT 许可证](LICENSE)
 
+## v0.9 约束强化学习与不确定性感知调度
+
+调度器用时序差分学习连续决策的影响，自适应调整成本惩罚，使用贝叶斯后验与 CVaR 筛选高风险方案。历史日志采集和在线执行共享总预算。
+
+```sh
+python -m callbraid risk --rounds 10 --target 1000 --tail-ms 110
+python -m benchmarks.risk_stats
+```
+
+在源码目录运行后，打开 **out/risk/report.html** 查看风险判断，打开 **out/risk-comparison.html** 查看 13 组配置与置信区间。两条命令均离线运行。
+
+与同预算的 v0.8 对比，模拟中最慢 10% 任务的平均耗时减少 4.54 ms，整体平均耗时增加 1.47 ms，综合得分没有明确提升。DeepSeek 实测扩大至 120 组配对任务，其中 118 组选择相同。采用共同结果回放后，短任务流上的通过率差异消失。
+
+[中文实验报告](benchmarks/RISK.md) · [算法与接口](docs/risk.md) · [下载双语看板](https://github.com/CalicoCaaat/callbraid/releases/download/v0.9.0/risk-comparison.html)
+
 ## v0.8 成本约束与离线策略评估
 
 为一批智能体任务设置总预算。调度器先为剩余轮次预留基础方案的开销，再按实际消耗调整后续选择。已有随机日志时，可通过 IPS、SNIPS 和双重稳健估计评估固定策略，用历史数据初始化在线学习。

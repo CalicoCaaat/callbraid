@@ -208,7 +208,7 @@ class ContextualScheduler(OnlineScheduler):
                 blocked.append(names[i])
             else:
                 eligible.append(i)
-        eligible, estimates, extra = self._rank(bucket, state, eligible, estimates)
+        eligible, estimates, extra = self._rank(bucket, state, eligible, estimates, target)
         points = {names[i]: estimates[i][2] for i in eligible if estimates[i][2] is not None}
         front = pareto_front(points)
         candidates = [
@@ -255,7 +255,7 @@ class ContextualScheduler(OnlineScheduler):
         )
         return best, reason, (target, state, info, reason, wall, donor)
 
-    def _rank(self, bucket, state, eligible, estimates):
+    def _rank(self, bucket, state, eligible, estimates, target):
         return eligible, estimates, {}
 
     def _update(self, decision, index, metrics):

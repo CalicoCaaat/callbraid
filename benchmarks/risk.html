@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CallBraid 09 / Risk study</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ink: #152d32;
+        --teal: #006959;
+        --rust: #ab461c;
+        --rule: #cedbd6;
+      }
+      body {
+        background: #f3f5ef;
+        color: var(--ink);
+        margin: auto;
+        padding: 24px;
+        max-width: 1120px;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      .bar,
+      .row,
+      .facts,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        font-weight: 750;
+        letter-spacing: 0.1em;
+        padding-bottom: 17px;
+        border-bottom: 2px solid;
+      }
+      button,
+      select {
+        color: inherit;
+        background: white;
+        border: 1px solid #9eafa9;
+        border-radius: 6px;
+        padding: 8px 12px;
+        font: inherit;
+        cursor: pointer;
+        max-width: 100%;
+      }
+      h1 {
+        font-size: clamp(26px, 4.2vw, 46px);
+        letter-spacing: -0.035em;
+        line-height: 1.2;
+        margin: 26px 0 8px;
+      }
+      p {
+        margin: 6px 0 16px;
+        color: #4d6261;
+      }
+      h2 {
+        font-size: 20px;
+        margin: 0 0 4px;
+      }
+      .facts {
+        background: var(--ink);
+        border-radius: 14px;
+        padding: 20px;
+        color: white;
+        margin: 20px 0;
+      }
+      .facts div {
+        flex: 1;
+        min-width: 135px;
+      }
+      .facts strong {
+        display: block;
+        color: #a6f4d9;
+        font-size: 27px;
+      }
+      small {
+        font-size: 13px;
+      }
+      section {
+        padding: 22px;
+        background: white;
+        border: 1px solid var(--rule);
+        border-radius: 14px;
+        margin: 16px 0;
+      }
+      .bar {
+        justify-content: flex-start;
+        margin: 12px 0;
+      }
+      .bar select {
+        background: #f6f8f6;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 190px 1fr 255px;
+        border-bottom: 1px solid #e4ece7;
+        padding: 7px 0;
+        font-size: 14px;
+      }
+      .track {
+        height: 20px;
+        position: relative;
+        background: #f4f7f5;
+        border-radius: 5px;
+      }
+      .zero,
+      .ci,
+      .point {
+        position: absolute;
+      }
+      .zero {
+        border-left: 1px dashed #536964;
+        top: 0;
+        bottom: 0;
+        left: 50%;
+      }
+      .ci {
+        top: 8px;
+        height: 4px;
+        background: currentColor;
+        border-radius: 3px;
+      }
+      .point {
+        top: 4px;
+        width: 12px;
+        height: 12px;
+        border: 1px solid white;
+        border-radius: 50%;
+        background: currentColor;
+        transform: translateX(-50%);
+      }
+      .num {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .ref {
+        font-weight: 750;
+      }
+      #hint {
+        margin: 12px 0 0;
+        font-size: 13px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
+      .grid section {
+        margin: 0;
+        min-width: 0;
+      }
+      table {
+        width: 100%;
+        text-align: right;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      th,
+      td {
+        border-bottom: 1px solid var(--rule);
+        padding: 9px 0;
+      }
+      th:first-child,
+      td:first-child {
+        text-align: left;
+      }
+      footer {
+        padding: 20px 0;
+        font-size: 13px;
+      }
+      @media (max-width: 820px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .row {
+          grid-template-columns: 1fr auto;
+          font-size: 13px;
+          gap: 6px;
+        }
+        .track {
+          grid-column: 1/-1;
+          grid-row: 2;
+        }
+        .facts strong {
+          font-size: 23px;
+        }
+        body {
+          padding: 12px;
+        }
+        section {
+          padding: 14px;
+        }
+      }
+      @media (max-width: 480px) {
+        .row {
+          display: flex;
+          gap: 4px;
+        }
+        .track {
+          order: 3;
+          width: 100%;
+        }
+        .num {
+          margin-left: auto;
+        }
+        table {
+          font-size: 12px;
+        }
+        .facts {
+          padding: 14px;
+        }
+        .facts div {
+          min-width: 110px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header><span>CALLBRAID &nbsp; / &nbsp; 09</span><button id="lang">中文</button></header>
+    <h1 id="title"></h1>
+    <p id="lead"></p>
+    <div class="facts" id="facts"></div>
+    <section>
+      <h2 id="chart"></h2>
+      <div class="bar">
+        <select id="scene" aria-label="Environment"></select
+        ><select id="metric" aria-label="Outcome"></select
+        ><select id="mode" aria-label="Contrast"></select>
+      </div>
+      <div id="plot" aria-live="polite"></div>
+      <p id="hint"></p>
+    </section>
+    <div class="grid">
+      <section id="live"></section>
+      <section id="ope"></section>
+    </div>
+    <footer id="foot"></footer>
+    <script>
+      const data = "__STUDY__",
+        $ = (id) => document.getElementById(id);
+      let zh = false;
+      const t = (a, b) => (zh ? b : a);
+      const f = (x, n = 2) => x.toFixed(n);
+      function options(id, items) {
+        const el = $(id),
+          val = el.value;
+        el.replaceChildren(...Object.entries(items).map(([key, label]) => new Option(label, key)));
+        if (val) el.value = val;
+      }
+      function draw() {
+        const names = {
+          v08: "v0.8",
+          full: "v0.9",
+          no_td: t("No TD learning", "去时序差分"),
+          fixed_step: t("Fixed step", "固定步长"),
+          no_bayes: t("No posterior gate", "去贝叶斯筛选"),
+          no_tail: t("No CVaR gate", "去 CVaR 筛选"),
+          unpriced_log: t("Ignore acquisition", "忽略采集开销"),
+          cold: t("No history", "无历史"),
+          sunk: t("Existing history", "已有完整日志"),
+          cheap: t("Fixed cheap", "固定低成本"),
+          mixed: t("Fixed mixed", "固定混合"),
+          v08_freeze: t("v0.8 · No price", "v0.8 关闭价格"),
+          v08_cold: t("v0.8 · No history", "v0.8 无历史"),
+        };
+        const scene = $("scene").value,
+          k = $("metric").value,
+          delta = $("mode").value === "delta",
+          rows = scene === "live" ? data.live.study : data.study[scene];
+        const vals = Object.keys(rows)
+          .filter((p) => !delta || p !== "full")
+          .map((p) => [p, rows[p][k][delta ? "delta" : "mean"].slice(0, 3)]);
+        const scale = Math.max(0.00001, ...vals.flatMap(([, v]) => v.map(Math.abs)));
+        const pos = (x) => (delta ? 50 + (48 * x) / scale : 2 + (96 * x) / scale);
+        function fmt(x) {
+          return (
+            (x > 0 && delta ? "+" : "") +
+            f(
+              ["breach", "quality"].includes(k) ? 100 * x : x,
+              k === "reward" ? 4 : k === "breach" ? 1 : 2,
+            )
+          );
+        }
+        $("plot").innerHTML = vals
+          .map(([p, [v, lo, hi]]) => {
+            const hue =
+              !delta || (lo <= 0 && hi >= 0)
+                ? "var(--ink)"
+                : (["reward", "quality"].includes(k) ? v > 0 : v < 0)
+                  ? "var(--teal)"
+                  : "var(--rust)";
+            return (
+              '<div class="row ' +
+              (["v08", "full"].includes(p) ? "ref" : "") +
+              '"><span>' +
+              names[p] +
+              '</span><div class="track" style="color:' +
+              hue +
+              '">' +
+              (delta ? '<i class="zero"></i>' : "") +
+              '<i class="ci" style="left:' +
+              pos(lo) +
+              "%;width:" +
+              (pos(hi) - pos(lo)) +
+              '%"></i><i class="point" style="left:' +
+              pos(v) +
+              '%"></i></div><span class="num" style="color:' +
+              hue +
+              '">' +
+              fmt(v) +
+              " &nbsp; [" +
+              fmt(lo) +
+              ", " +
+              fmt(hi) +
+              "]</span></div>"
+            );
+          })
+          .join("");
+        $("hint").textContent =
+          t(
+            "Dots show means. Lines show paired bootstrap 95% intervals. Rate differences use percentage points. ",
+            "圆点为均值，横线为配对重采样 95% 置信区间，比率差值按百分点计算。",
+          ) +
+          (delta
+            ? t(
+                "Green favors v0.9, orange favors the comparator. Dark intervals include zero. ",
+                "绿色表示 v0.9 占优，橙色表示对照组占优，深色区间含零。",
+              )
+            : "") +
+          (scene === "live"
+            ? t("12 streams, exploratory.", "12 条实测任务流，仅供探索。")
+            : t("40 seed blocks.", "40 个种子区组。"));
+      }
+      function table(cols, rows) {
+        return (
+          "<table><thead><tr>" +
+          cols.map((c) => "<th>" + c + "</th>").join("") +
+          "</tr></thead><tbody>" +
+          rows.map((row) => "<tr>" + row.map((v) => "<td>" + v + "</td>").join("") + "</tr>").join("") +
+          "</tbody></table>"
+        );
+      }
+      function render() {
+        document.documentElement.lang = zh ? "zh-CN" : "en";
+        $("lang").textContent = t("中文", "English");
+        $("title").textContent = t(
+          "Can the scheduler reduce tail latency?",
+          "调度器能缩短最慢一批任务的耗时吗？",
+        );
+        $("lead").textContent = t(
+          "Simulation · 4 scenarios × 40 seeds × 64 graphs. CVaR averages the slowest 10% of each stream.",
+          "模拟实验 · 4 种环境 × 40 个种子 × 64 轮。CVaR 表示每条任务流中最慢 10% 的平均耗时。",
+        );
+        const baseline = data.study.all.v08,
+          live = data.live;
+        const summary = [
+          [t("Tail vs v0.8", "尾延迟变化"), f(baseline.cvar.delta[0]) + " ms"],
+          [t("Mean vs v0.8", "平均耗时变化"), "+" + f(baseline.wall_ms.delta[0]) + " ms"],
+          [t("Tokens / graph · Δ", "每轮用量变化"), f(baseline.all_in.delta[0])],
+          [
+            t("Over cap · v0.9", "v0.9 超支流数"),
+            Math.round(data.study.all.full.breach.mean[0] * 160) + " / 160",
+          ],
+        ];
+        $("facts").innerHTML = summary
+          .map(([k, v]) => "<div><small>" + k + "</small><strong>" + v + "</strong></div>")
+          .join("");
+        $("chart").textContent = t("Policy comparisons and ablations", "策略对比与消融实验");
+        options("scene", {
+          all: t("Simulation · all", "全部模拟环境"),
+          stationary: t("Stationary", "稳态"),
+          burst: t("Burst", "突发压力"),
+          shift: t("Hidden shift", "隐性漂移"),
+          unreliable: t("Unreliable", "高错误率"),
+          live: t("Live DeepSeek", "DeepSeek 实测"),
+        });
+        options("metric", {
+          cvar: t("Tail CVaR · ms", "尾延迟 CVaR · ms"),
+          reward: t("Reward", "综合得分"),
+          wall_ms: t("Mean time · ms", "平均耗时 · ms"),
+          quality: t("Verified · %", "通过率 · %"),
+          all_in: t("All-in tokens / graph", "每轮含采集 token"),
+          tokens: t("Online tokens / graph", "每轮在线 token"),
+          breach: t("Over cap · %", "超支率 · %"),
+        });
+        options("mode", {
+          delta: t("v0.9 minus row", "v0.9 减去各行"),
+          mean: t("Absolute means", "各组均值"),
+        });
+        draw();
+        $("live").innerHTML =
+          "<h2>" +
+          t("Live · DeepSeek Flash", "实测 · DeepSeek Flash") +
+          "</h2><p>" +
+          t(
+            "120 pairs, six task types. Online totals only.",
+            "120 组配对输入，六类任务。表中用量仅含在线执行。",
+          ) +
+          "</p>" +
+          table(
+            [t("Version", "版本"), t("Verified", "通过"), "Tokens", t("Mean ms", "均值 ms")],
+            ["v08", "full"].map((p, i) => [
+              i ? "v0.9" : "v0.8",
+              live.totals[p].correct + "/120",
+              live.totals[p].tokens,
+              f(live.study[p].wall_ms.mean[0], 1),
+            ]),
+          ) +
+          "<p>" +
+          t("Shared history · ", "共享历史 · ") +
+          live.history +
+          t(" tokens, additional reserve for missing usage · ", " token，另为缺失用量预扣 ") +
+          live.held +
+          " tokens</p><p>" +
+          live.matched +
+          t(
+            " of 120 pairs chose the same profile. Shared-outcome replay found identical choices on short streams.",
+            " / 120 组选择相同。短任务流共享结果回放时，两版决策完全一致。",
+          ) +
+          "</p>";
+        $("ope").innerHTML =
+          "<h2>" +
+          t("Primary contrasts", "模拟主指标") +
+          "</h2><p>" +
+          t("v0.9 minus v0.8 · Bonferroni 97.5% intervals.", "v0.9 减 v0.8 · 校正后的 97.5% 置信区间。") +
+          "</p>" +
+          table(
+            [t("Metric", "指标"), t("Difference", "差值"), t("Lower", "下界"), t("Upper", "上界")],
+            ["reward", "cvar"].map((k, i) => [
+              i ? "CVaR (ms)" : t("Reward", "得分"),
+              ...[0, 3, 4].map((j) => f(baseline[k].delta[j], i ? 2 : 5)),
+            ]),
+          ) +
+          "<p>" +
+          t(
+            "The reward interval crosses zero. The fixed mixed policy has a higher mean reward than v0.9.",
+            "得分区间包含零。固定混合策略的平均得分高于 v0.9。",
+          ) +
+          "</p>";
+        $("foot").textContent = t(
+          "5,000 paired bootstrap draws · One provider session · No billing estimates",
+          "5,000 次配对重采样 · 单次供应商实测 · 用量不代表实际账单",
+        );
+      }
+      $("lang").onclick = () => {
+        zh = !zh;
+        render();
+      };
+      for (const id of ["scene", "metric", "mode"]) $(id).onchange = draw;
+      render();
+    </script>
+  </body>
+</html>

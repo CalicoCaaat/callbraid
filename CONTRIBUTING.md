@@ -33,6 +33,8 @@ python -m callbraid report examples/context-live.json -o out/context-live.html
 python -m benchmarks.dashboard --context
 python -m callbraid report examples/budget-live.json -o out/budget-live.html
 python -m benchmarks.budget_stats
+python -m callbraid report examples/risk-live.json -o out/risk-live.html
+python -m benchmarks.risk_stats
 python tests/browser_smoke.py
 ```
 

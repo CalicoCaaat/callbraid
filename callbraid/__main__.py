@@ -71,6 +71,14 @@ def main(argv=None):
     budget.add_argument("--target", type=int, default=1000)
     budget.add_argument("--out", type=Path, default=Path("out/budget"))
     budget.set_defaults(resume=None)
+    risk = commands.add_parser(
+        "risk", help="inspect constrained TD updates and latency risk offline"
+    )
+    risk.add_argument("--rounds", type=int, default=10)
+    risk.add_argument("--target", type=int, default=1000)
+    risk.add_argument("--tail-ms", type=float, default=110)
+    risk.add_argument("--out", type=Path, default=Path("out/risk"))
+    risk.set_defaults(resume=None)
     for cmd in (live, example):
         cmd.add_argument(
             "--adaptive", action="store_true", help="adapt tool concurrency up to --workers"
@@ -84,7 +92,7 @@ def main(argv=None):
     stats.add_argument("trace", type=Path)
     args = cli.parse_args(argv)
     try:
-        if args.command in ("learn", "context", "budget"):
+        if args.command in ("learn", "context", "budget", "risk"):
             if not 1 <= args.rounds <= 1000:
                 cli.error("choose 1 to 1000 rounds")
             if args.resume and args.resume.resolve() in {
@@ -102,8 +110,12 @@ def main(argv=None):
                     scope=args.scope,
                     transfer_from=args.transfer_from,
                 )
-            if args.command == "budget":
-                traces, state = asyncio.run(budget_demo(args.rounds, args.target))
+            if args.command in ("budget", "risk"):
+                traces, state = asyncio.run(
+                    budget_demo(
+                        args.rounds, args.target, tail_ms=getattr(args, "tail_ms", None)
+                    )
+                )
             else:
                 traces, state = asyncio.run(
                     learn_demo(args.priority, args.rounds, state, **opts)

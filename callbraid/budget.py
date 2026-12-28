@@ -97,7 +97,7 @@ class BudgetedScheduler(ContextualScheduler):
     def remaining(self):
         return self.horizon * self.target - self.spent
 
-    def _rank(self, bucket, state, eligible, estimates):
+    def _rank(self, bucket, state, eligible, estimates, target):
         if self._locked:
             raise BudgetError("ledger locked, reconcile usage before starting a new stream")
         if self.completed >= self.horizon:
@@ -152,7 +152,7 @@ class BudgetedScheduler(ContextualScheduler):
         details = super()._update(decision, index, metrics)
         self.spent += cost
         self.completed += 1
-        self.price = max(0.0, self.price + self.step_size * (cost / self.target - 1))
+        self.price = self._next_price(cost / self.target - 1)
         details["budget"] = details["decision"].pop("ledger")
         details["budget"].update(
             spent=self.spent,
@@ -164,6 +164,9 @@ class BudgetedScheduler(ContextualScheduler):
         )
         self._locked = False
         return details
+
+    def _next_price(self, gradient):
+        return max(0.0, self.price + self.step_size * gradient)
 
     def snapshot(self):
         if self._locked or self._running:

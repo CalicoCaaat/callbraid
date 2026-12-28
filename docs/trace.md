@@ -1,5 +1,7 @@
 # Reading a CallBraid trace
 
+Version 0.9 adds an optional `team.learning.risk` record. Before dispatch, `band` locates the remaining budget, `stats` gives each profile's sample count, posterior exceedance probability and empirical CVaR, `alerts` flags risk and `blocked` lists additional exclusions. After dispatch, `step` is the multiplier update rate and `all_in` includes the allocated `history` charge. Compare it with the original `gross` allowance. The nested budget ledger below covers online spend. See [risk semantics](risk.md).
+
 In 0.8 an optional `team.learning.budget` describes the entire stream across buckets. The values `target`, `horizon`, `completed`, `spent` and `remaining` reflect the settled ledger. The selected profile's `bound`, future baseline cost `held`, `reserve` flag, `price`, lists of cost-`excluded` profiles and active `offline` priors describe the choice before dispatch. The updated multiplier is `next_price`. The contextual `decision.gate` still describes the exploration guard. See [budget semantics](budget.md).
 
 A trace records one nonempty, fixed graph. All times are milliseconds relative to the start of execution. The order of the tools array is the scheduling tie-breaker. A recorded agent session can add an optional turns array linking model nodes to request usage. See [model loop accounting](model-loop.md). The example below models two independent reads and a join. One read fails once and retries.

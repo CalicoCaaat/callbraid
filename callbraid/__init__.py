@@ -11,10 +11,16 @@ from .nodes import Node, OutcomeUnknown, RemoteError, Unavailable, serve
 from .ope import Estimate, Evaluation, LoggedAction, evaluate
 from .optimize import Objective, OnlineScheduler, Profile
 from .report import analyze, render
+from .risk import Acquisition, RiskPolicy, RiskScheduler, cvar, failure_probability
 from .team import Predictive, Specialist, Task, run_team
 from .trust import Confidence
 
 __all__ = [
+    "Acquisition",
+    "RiskScheduler",
+    "RiskPolicy",
+    "cvar",
+    "failure_probability",
     "LoggedAction",
     "Estimate",
     "Evaluation",

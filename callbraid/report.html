@@ -640,7 +640,7 @@
         <span
           data-t="Replay holds tool durations, retry outcomes and pool limits fixed. Real latency may vary.|模拟固定每次耗时、重试结果和资源池限制，实际延时可能不同。"
         ></span
-        ><span>CallBraid / v0.8</span>
+        ><span>CallBraid / v0.9</span>
       </footer>
     </main>
     <script id="trace" type="application/json">
@@ -767,6 +767,40 @@
                 ].join(" · "),
               ),
             );
+          }
+          const risk = item.risk;
+          if (risk) {
+            $("learning").append(
+              make("strong", "", t("Risk before dispatch", "调度前风险")),
+              make(
+                "div",
+                "",
+                [
+                  t("Total with history ", "含历史总成本 ") + risk.all_in.toFixed(2) + " / " + risk.gross,
+                  t("History ", "历史采集 ") + risk.history.toFixed(2),
+                  t("Step ", "价格步长 ") + risk.step.toFixed(4),
+                  t("CVaR limit ", "CVaR 上限 ") + fmt(risk.tail_ms),
+                  t("Risk exclusions ", "风险排除 ") + (risk.blocked.join(", ") || "—"),
+                ].join(" · "),
+              ),
+            );
+            for (const [name, s] of Object.entries(risk.stats)) {
+              $("learning").append(
+                make(
+                  "div",
+                  "sub",
+                  name +
+                    " · n=" +
+                    s.n +
+                    " · " +
+                    t("Error alarm probability ", "错误率超限概率 ") +
+                    (100 * s.posterior).toFixed(1) +
+                    "% · CVaR " +
+                    (s.cvar === null ? "—" : fmt(s.cvar)) +
+                    (risk.alerts.includes(name) ? t(" · Alert", " · 预警") : ""),
+                ),
+              );
+            }
           }
           const d = item.decision;
           if (d) {

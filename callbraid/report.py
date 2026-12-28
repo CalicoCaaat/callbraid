@@ -328,6 +328,57 @@ def _budget(b, item):
     }
 
 
+def _risk(r, b, profile):
+    for k in ("alpha", "step", "history", "gross", "all_in", "tail_ms"):
+        _number(r[k], k)
+    if (
+        r["band"] not in ("low", "even", "high")
+        or type(r["adaptive"]) is not bool
+        or r["alpha"] >= 1
+        or r["tail_ms"] <= 0
+        or not math.isclose(r["all_in"], b["spent"] + r["history"])
+        or r["gross"] < b["target"] * b["horizon"] + r["history"] - 1e-8
+    ):
+        raise ValueError("invalid risk ledger")
+    stats = {}
+    for name, row in r["stats"].items():
+        _label(name)
+        _number(row["n"], "observations", integer=True)
+        _number(row["posterior"], "posterior")
+        if row["posterior"] > 1 or (row["cvar"] is None) != (row["n"] == 0):
+            raise ValueError("invalid risk estimate")
+        if row["cvar"] is not None:
+            _number(row["cvar"], "CVaR")
+        stats[name] = {k: row[k] for k in ("posterior", "n", "cvar")}
+    for k in ("alerts", "blocked"):
+        if not isinstance(r[k], list) or any(name not in stats for name in r[k]):
+            raise ValueError("invalid risk labels")
+    if (
+        profile not in stats
+        or profile in r["blocked"]
+        or not set(r["blocked"]) <= set(r["alerts"])
+    ):
+        raise ValueError("invalid risk decision")
+    return dict(
+        stats=stats,
+        **{
+            k: r[k]
+            for k in (
+                "alpha",
+                "band",
+                "adaptive",
+                "step",
+                "history",
+                "gross",
+                "all_in",
+                "tail_ms",
+                "alerts",
+                "blocked",
+            )
+        },
+    )
+
+
 def _learning(item, workers):
     from .optimize import Objective
 
@@ -375,6 +426,8 @@ def _learning(item, workers):
         result["decision"] = _decision(item["decision"], item["round"])
     if "budget" in item:
         result["budget"] = _budget(item["budget"], item)
+    if "risk" in item:
+        result["risk"] = _risk(item["risk"], result["budget"], item["profile"])
     return result
 
 
